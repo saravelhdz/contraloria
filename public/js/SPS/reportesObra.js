@@ -1,0 +1,186 @@
+// Declaración de la variable global para almacenar el ID del reporte actual
+let currentReporteId = null;
+
+// Función para cargar información del reporte y mostrar en el modal
+function cargarReporte(id) {
+    currentReporteId = id;
+    document.getElementById('reporteModalBody').innerHTML = '<p>Cargando...</p>';
+
+    // Llamada AJAX para obtener los datos del reporte
+    fetch(`/reportes/${id}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            const modalBody = `
+                <p><strong>Fecha Recibido:</strong> ${data.fecha_recibido}</p>
+                <p><strong>Fecha Captura:</strong> ${data.fecha_captura}</p>
+                <p><strong>Gastos:</strong> $${parseFloat(data.gastos).toFixed(2)}</p>
+                <p><strong>Trimestre:</strong> ${data.trimestre}</p>
+                <p><strong>Forma de Recepción:</strong> ${data.forma_recepcion}</p>
+                <p><strong>Detalles Recepción:</strong> ${data.detalles_recepcion || 'N/A'}</p>
+                <p><strong>Observaciones Relevantes:</strong> ${data.observaciones_relevantes || 'N/A'}</p>
+                <p><strong>Tratamiento Observaciones:</strong> ${data.tratamiento_observaciones || 'N/A'}</p>
+                <p><strong>Enlace:</strong> ${data.enlace ? data.enlace.name : 'Sin enlace'}</p>
+                <p><strong>Archivo:</strong> ${data.archivo_reporte ? 
+                    `<a href="/storage/${data.archivo_reporte}" target="_blank">Ver archivo</a>` : 'No disponible'}
+                </p>`;
+            document.getElementById('reporteModalBody').innerHTML = modalBody;
+
+            // Mostrar el modal usando Bootstrap 5
+            new bootstrap.Modal(document.getElementById('reporteModal')).show();
+        })
+        .catch(error => {
+            console.error('Error al cargar el reporte:', error);
+            document.getElementById('reporteModalBody').innerHTML = '<p>Error al cargar los datos.</p>';
+        });
+}
+
+// Función para eliminar un reporte con confirmación
+function eliminarReporte(id) {
+    Swal.fire({
+        title: '¿Estás seguro?',
+        text: "No podrás deshacer esta acción.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch(`/eliminar_reportes_obra/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    Swal.fire('Eliminado', 'El reporte ha sido eliminado.', 'success').then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire('Error', 'No se pudo eliminar el reporte.', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error al eliminar el reporte:', error);
+                Swal.fire('Error', 'Ocurrió un error al intentar eliminar el reporte.', 'error');
+            });
+        }
+    });
+}
+
+// Mostrar campo de detalles si la recepción es en archivo digital
+function toggleRecepcionInput(select) {
+    const detallesContainer = document.getElementById('detallesRecepcionDigital');
+    detallesContainer.style.display = select.value === 'Recibido en archivo digital' ? 'block' : 'none';
+}
+
+// Actualizar estatus y gastos restantes cuando se selecciona una obra
+document.getElementById('obra').addEventListener('change', function() {
+    const obraId = this.value;
+    const estatusSelect = document.getElementById('estatus');
+    const gastosInput = document.getElementById('gastos');
+
+    if (obraId) {
+        fetch(`/obras/${obraId}/gastos`)
+            .then(response => response.json())
+            .then(data => {
+                const montoTotalObra = data.monto_obra || 0;
+                const totalGastosPrevios = data.gastos_acumulados || 0;
+                const montoRestante = montoTotalObra - totalGastosPrevios;
+
+                gastosInput.placeholder = `Saldo restante: $${montoRestante.toFixed(2)}`;
+                estatusSelect.disabled = false;
+                estatusSelect.value = data.estatus_actual || "";
+
+                if (!estatusSelect.value) {
+                    estatusSelect.selectedIndex = 0;
+                }
+            })
+            .catch(error => console.error('Error al cargar los datos de la obra:', error));
+    }
+});
+
+// Cargar distritos en función de la región seleccionada
+document.getElementById('region').addEventListener('change', function() {
+    const regionId = this.value;
+    const distritoSelect = document.getElementById('distrito');
+    distritoSelect.disabled = true;
+    distritoSelect.innerHTML = '<option selected disabled>Cargando distritos...</option>';
+
+    fetch(`/regiones/${regionId}/distritos`)
+        .then(response => response.json())
+        .then(data => {
+            distritoSelect.innerHTML = '<option selected disabled>Selecciona un distrito</option>';
+            data.forEach(distrito => {
+                const option = document.createElement('option');
+                option.value = distrito.ID;
+                option.text = distrito.Nombre;
+                distritoSelect.appendChild(option);
+            });
+            distritoSelect.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error al cargar distritos:', error);
+            distritoSelect.innerHTML = '<option selected disabled>Error al cargar distritos</option>';
+        });
+});
+
+// Cargar municipios en función del distrito seleccionado
+document.getElementById('distrito').addEventListener('change', function() {
+    const distritoId = this.value;
+    const municipioSelect = document.getElementById('municipio');
+    municipioSelect.disabled = true;
+    municipioSelect.innerHTML = '<option selected disabled>Cargando municipios...</option>';
+
+    fetch(`/distritos/${distritoId}/municipios`)
+        .then(response => response.json())
+        .then(data => {
+            municipioSelect.innerHTML = '<option selected disabled>Selecciona un municipio</option>';
+            data.forEach(municipio => {
+                const option = document.createElement('option');
+                option.value = municipio.ID;
+                option.text = municipio.Nombre;
+                municipioSelect.appendChild(option);
+            });
+            municipioSelect.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error al cargar municipios:', error);
+            municipioSelect.innerHTML = '<option selected disabled>Error al cargar municipios</option>';
+        });
+});
+
+// Cargar obras en función del municipio seleccionado
+document.getElementById('municipio').addEventListener('change', function() {
+    const municipioId = this.value;
+    const obraSelect = document.getElementById('obra');
+    obraSelect.disabled = true;
+    obraSelect.innerHTML = '<option selected disabled>Cargando obras...</option>';
+
+    fetch(`/municipios/${municipioId}/obras`)
+        .then(response => response.json())
+        .then(data => {
+            obraSelect.innerHTML = data.length 
+                ? '<option selected disabled>Selecciona una obra</option>'
+                : '<option selected disabled>Sin obras capturadas</option>';
+
+            data.forEach(obra => {
+                const option = document.createElement('option');
+                option.value = obra.id_catalogo_obras;
+                option.text = obra.nombre_obra;
+                obraSelect.appendChild(option);
+            });
+            obraSelect.disabled = false;
+        })
+        .catch(error => {
+            console.error('Error al cargar obras:', error);
+            obraSelect.innerHTML = '<option selected disabled>Error al cargar obras</option>';
+        });
+});

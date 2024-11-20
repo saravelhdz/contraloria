@@ -1,0 +1,370 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AcreditacionComite;
+use App\Models\CatalogoEnte;
+use App\Models\CatalogoObra;
+use App\Models\CatalogoRegion;
+use App\Models\CatalogoTipoObra;
+use App\Models\ReportesObra;
+use App\Models\ReportesPrograma;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+class EntregaReportesController extends Controller
+{
+    public function indexObra(Request $request)
+{
+    $añoActual = Carbon::now()->year;
+    $añoSeleccionado = $request->input('año', $añoActual); 
+
+    $regiones = CatalogoRegion::all();
+    $tiposObra = CatalogoTipoObra::all();
+
+    // Consultar los reportes de obras según el año seleccionado
+    $reportes = ReportesObra::with(['obra.municipio.distrito.region', 'obra.tipoObra', 'enlace'])
+        ->whereYear('fecha_recibido', $añoSeleccionado)
+        ->orderBy('trimestre')
+        ->get()
+        ->groupBy(function ($reporte) {
+            return $reporte->id_obra_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
+        });
+
+    return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'reportes', 'añoSeleccionado'));
+}
+
+
+    public function store(Request $request)
+    {
+        // Validación de los datos de entrada
+        $validatedData = $request->validate([
+            'obra' => 'required|exists:catalogo_obras,id_catalogo_obras',
+            'fecha_recibido' => 'required|date',
+            'trimestre' => 'required|in:1,2,3,4',
+            'gastos' => 'required|numeric',
+            'estatus' => 'nullable|string|in:No iniciada,En proceso,Terminada,Cancelada,Suspendida,Otro',
+            'forma_recepcion' => 'required|string|in:Recibido en archivo digital,Recibido los originales y anexos',
+            'detalles_recepcion' => 'nullable|string|max:160',
+            'observaciones_relevantes' => 'nullable|string|max:160',
+            'tratamiento_observaciones' => 'nullable|string|max:160',
+            'archivo_reporte' => 'required|file|max:10240|mimes:pdf',
+        ]);
+
+        // Obtener la obra y sus gastos acumulados
+        $obra = CatalogoObra::findOrFail($validatedData['obra']);
+        $gastosAcumulados = ReportesObra::where('id_obra_fk', $validatedData['obra'])->sum('gastos');
+        $montoRestante = $obra->monto_obra - $gastosAcumulados;
+
+        // Validar que los gastos ingresados no excedan el monto restante
+        if ($validatedData['gastos'] > $montoRestante) {
+            return redirect()
+                ->back()
+                ->withErrors(['gastos' => 'El monto de gastos no puede superar el monto total de la obra disponible.'])
+                ->withInput();
+        }
+
+        // Obtener el año de `fecha_recibido`
+        $anioRecibido = Carbon::parse($validatedData['fecha_recibido'])->year;
+
+        // Verificar si ya existe un reporte con el mismo trimestre y año para esta obra
+        $reporteExistente = ReportesObra::where('id_obra_fk', $validatedData['obra'])
+            ->where('trimestre', $validatedData['trimestre'])
+            ->whereYear('fecha_recibido', $anioRecibido)
+            ->exists();
+
+        if ($reporteExistente) {
+            return redirect()
+                ->back()
+                ->withErrors(['trimestre' => 'Ya existe un reporte para este trimestre en el año seleccionado.'])
+                ->withInput();
+        }
+
+        // Verificar que el municipio esté acreditado en el año correspondiente
+        if (!AcreditacionComite::estaAcreditado($obra->id_municipio_fk, $anioRecibido)) {
+            return redirect()
+                ->back()
+                ->withErrors(['obra' => 'El municipio no está acreditado para el año seleccionado.'])
+                ->withInput();
+        }
+
+        // Crear el nuevo reporte de obra
+        $reporte = new ReportesObra();
+        $reporte->fecha_recibido = $validatedData['fecha_recibido'];
+        $reporte->fecha_captura = Carbon::now();
+        $reporte->gastos = $validatedData['gastos'];
+        $reporte->trimestre = $validatedData['trimestre'];
+        $reporte->forma_recepcion = $validatedData['forma_recepcion'];
+        $reporte->detalles_recepcion = $validatedData['detalles_recepcion'] ?? null;
+        $reporte->observaciones_relevantes = $validatedData['observaciones_relevantes'] ?? null;
+        $reporte->tratamiento_observaciones = $validatedData['tratamiento_observaciones'] ?? null;
+        $reporte->id_obra_fk = $validatedData['obra'];
+        $reporte->id_enlace_fk = auth()->id();
+
+        // Guardar el archivo si se ha cargado uno
+        if ($request->hasFile('archivo_reporte')) {
+            $municipioId = $obra->id_municipio_fk;
+            $path = "Reportes/{$municipioId}/obra";
+            $filePath = $request->file('archivo_reporte')->store($path, 'public');
+
+            $reporte->archivo_reporte = $filePath;
+        }
+
+        $reporte->save();
+
+        // Actualizar el estatus de la obra si se proporciona un nuevo estatus
+        if (!empty($validatedData['estatus'])) {
+            $obra = CatalogoObra::findOrFail($validatedData['obra']);
+            $obra->estatus = $validatedData['estatus'];
+            $obra->save();
+        }
+
+        // Redirigir con un mensaje de éxito
+        return redirect()->route('entregaReportes.indexObra')->with('success', 'Reporte de obra guardado exitosamente.');
+    }
+
+    public function obtenerReporte($id)
+    {
+        $reporte = ReportesObra::with(['obra.municipio.distrito.region', 'enlace'])->findOrFail($id);
+
+        return response()->json($reporte);
+    }
+
+    public function indexProgramas(Request $request)
+{
+    $añoActual = Carbon::now()->year;
+    $añoSeleccionado = $request->input('año', $añoActual); // Usar año actual si no se proporciona un año
+
+    $programas = CatalogoEnte::where('tipo', '=', '3')->get();
+    $regiones = CatalogoRegion::all();
+
+    // Consultar reportes de programas según el año seleccionado
+    $reportes = ReportesPrograma::with(['programa', 'enlace'])
+        ->whereYear('fecha_recibido', $añoSeleccionado)
+        ->orderBy('trimestre')
+        ->get()
+        ->groupBy(function ($reporte) {
+            return $reporte->id_programa_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
+        });
+
+    return view('SeguimientoProgramas.reportes_programas', compact('regiones', 'programas', 'reportes', 'añoSeleccionado'));
+}
+
+    /**
+     * Almacena un nuevo reporte en la base de datos.
+     */
+    public function storeProgramas(Request $request)
+    {
+        // Validación de los datos de entrada
+        $validatedData = $request->validate([
+            'id_municipio_fk' => 'required|exists:catalogo_municipio,ID',
+            'id_programa_fk' => 'required|exists:catalogo_entes,id_catalogo_dependencias',
+            'fecha_recibido' => 'required|date',
+            'trimestre' => 'required|in:1,2,3,4',
+            'forma_recepcion' => 'required|string|in:Recibido en archivo digital,Recibido los originales y anexos',
+            'detalles_recepcion' => 'nullable|string|max:160',
+            'observaciones_relevantes' => 'nullable|string|max:160',
+            'tratamiento_observaciones' => 'nullable|string|max:160',
+            'observaciones_programa' => 'nullable|string',
+            'archivo_reporte' => 'required|file|mimes:pdf|max:10240',
+        ]);
+
+        // Obtener el usuario autenticado como enlace
+        $validatedData['id_enlace_fk'] = auth()->id();
+
+        // Obtener la fecha actual para `fecha_captura`
+        $validatedData['fecha_captura'] = Carbon::now();
+
+        // Obtener el año de la fecha de recibido
+        $anioRecibido = Carbon::parse($validatedData['fecha_recibido'])->year;
+
+        // Verificar si ya existe un reporte con el mismo trimestre y año para este programa
+        $reporteExistente = ReportesPrograma::where('id_programa_fk', $validatedData['id_programa_fk'])
+            ->where('trimestre', $validatedData['trimestre'])
+            ->whereYear('fecha_recibido', $anioRecibido)
+            ->exists();
+
+        if ($reporteExistente) {
+            return redirect()
+                ->back()
+                ->withErrors(['trimestre' => 'Ya existe un reporte para este programa en el mismo trimestre y año.'])
+                ->withInput();
+        }
+
+        // Almacenar el archivo en el sistema de archivos
+        if ($request->hasFile('archivo_reporte')) {
+            $validatedData['archivo_reporte'] = $request->file('archivo_reporte')->store('Reportes/' . $validatedData['id_municipio_fk'] . '/programas', 'public');
+        }
+
+        // Verificar que el municipio esté acreditado en el año correspondiente
+        if (!AcreditacionComite::estaAcreditado($validatedData['id_municipio_fk'], $anioRecibido)) {
+            return redirect()->back()
+                ->withErrors(['obra' => 'El municipio no está acreditado para el año seleccionado.'])
+                ->withInput();
+        }
+
+        // Crear y guardar el reporte
+        ReportesPrograma::create($validatedData);
+
+        // Redirigir con mensaje de éxito
+        return redirect()->route('reportes_programas.index')->with('success', 'Reporte de programa guardado exitosamente.');
+    }
+
+    /**
+     * Muestra la información de un reporte específico en JSON.
+     */
+    public function showProgramas($id)
+    {
+        $reporte = ReportesPrograma::with(['municipio', 'programa', 'enlace'])->find($id);
+
+        if (!$reporte) {
+            return response()->json(['error' => 'Reporte no encontrado'], 404);
+        }
+        return response()->json($reporte);
+    }
+
+
+    public function indexinforme(Request $request)
+    {
+        $currentYear = $request->input('año', date('Y'));
+        $weekNumber = $request->input('semana', 'Todo');
+
+        $reportes = DB::table('view_reportesGeneral_SPS')->where('año', $currentYear)->get();
+        $totals = [
+            'programas_1er_trim' => $reportes->sum('programas_1er_trim'),
+            'programas_2do_trim' => $reportes->sum('programas_2do_trim'),
+            'programas_3er_trim' => $reportes->sum('programas_3er_trim'),
+            'programas_4to_trim' => $reportes->sum('programas_4to_trim'),
+            'total_programas' => $reportes->sum('total_programas'),
+            'obras_1er_trim' => $reportes->sum('obras_1er_trim'),
+            'obras_2do_trim' => $reportes->sum('obras_2do_trim'),
+            'obras_3er_trim' => $reportes->sum('obras_3er_trim'),
+            'obras_4to_trim' => $reportes->sum('obras_4to_trim'),
+            'total_obras' => $reportes->sum('total_obras'),
+            'total_reportes' => $reportes->sum('total_reportes'),
+        ];
+
+        $tiposObra = DB::table('catalogo_tipo_obra')->pluck('tipo_obra');
+
+        $selectColumns = "
+            region.Nombre AS region,
+            COUNT(DISTINCT obra.id_reportes_obra) AS num_registros,
+            COUNT(DISTINCT obras.id_catalogo_obras) AS num_obras
+        ";
+
+        foreach ($tiposObra as $tipo) {
+            $columnName = Str::slug($tipo, '_');
+            $selectColumns .= ", SUM(CASE WHEN tipo.tipo_obra = '$tipo' THEN 1 ELSE 0 END) AS $columnName";
+        }
+
+        $whereClause = "YEAR(obras.fecha_inicio) = $currentYear";
+
+        if ($weekNumber === 'Todo') {
+            // Filtro por año usando `fecha_captura`
+            $whereClause = "YEAR(obra.fecha_captura) = $currentYear";
+        } else {
+            // Filtro por semana usando `fecha_recibido`
+            $startOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->startOfWeek()->format('Y-m-d');
+            $endOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->endOfWeek()->format('Y-m-d');
+            $whereClause = "obra.fecha_recibido BETWEEN '$startOfWeek' AND '$endOfWeek'";
+        }
+
+        $query = "
+    SELECT $selectColumns
+    FROM catalogo_region AS region
+    JOIN catalogo_distrito AS distrito ON distrito.ID_region = region.ID
+    JOIN catalogo_municipio AS municipio ON municipio.ID_distrito = distrito.ID
+    JOIN catalogo_obras AS obras ON obras.id_municipio_fk = municipio.ID
+    LEFT JOIN reportes_obra AS obra ON obra.id_obra_fk = obras.id_catalogo_obras
+    LEFT JOIN catalogo_tipo_obra AS tipo ON obras.id_tipoObra_fk = tipo.id_tipo_obra
+    WHERE $whereClause
+    GROUP BY region.ID, region.Nombre
+";
+
+        $reporteObrasPorRegion = collect(DB::select($query));
+
+        if ($weekNumber === 'Todo') {
+            $reporteGeneral = DB::table('view_reporte_avance')
+                ->whereYear('fecha_captura', $currentYear)
+                ->get();
+
+            $reportesObra = DB::table('view_reporte_obras')
+                ->whereYear('fecha_inicio', $currentYear)
+                ->get();
+
+            $reportesProgramas = DB::table('view_reporte_programas')
+                ->whereYear('fecha_recibido', $currentYear)
+                ->get();
+        } else {
+            $startOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->startOfWeek();
+            $endOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->endOfWeek();
+
+            $reporteGeneral = DB::table('view_reporte_avance')
+                ->whereBetween('fecha_captura', [$startOfWeek, $endOfWeek])
+                ->get();
+
+            $reportesObra = DB::table('view_reporte_obras')
+                ->whereBetween('fecha_captura', [$startOfWeek, $endOfWeek])
+                ->get();
+
+            $reportesProgramas = DB::table('view_reporte_programas')
+                ->whereBetween('fecha_captura', [$startOfWeek, $endOfWeek])
+                ->get();
+        }
+
+        return view('SeguimientoProgramas.informes', compact(
+            'reportes',
+            'totals',
+            'reportesObra',
+            'reportesProgramas',
+            'reporteGeneral',
+            'reporteObrasPorRegion',
+            'tiposObra',
+            'weekNumber',
+            'currentYear'
+        ));
+    }
+
+    public function destroyObra($id)
+    {
+        try {
+            $reporte = ReportesObra::findOrFail($id); // Buscar el reporte por ID
+            
+            // Verificar si el reporte tiene un archivo asociado
+            if ($reporte->archivo_reporte) {
+                // Eliminar el archivo del almacenamiento, asumiendo que está en 'public'
+                Storage::delete('public/' . $reporte->archivo_reporte);
+            }
+    
+            // Eliminar el reporte de la base de datos
+            $reporte->delete();
+    
+            return response()->json(['message' => 'Reporte y archivo eliminados correctamente'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Error al eliminar el reporte'], 500);
+        }
+    }
+
+    public function destroyPrograma($id)
+    {
+        try {
+            $reporte = ReportesPrograma::findOrFail($id); // Buscar el reporte por ID
+            
+            // Verificar si el reporte tiene un archivo asociado
+            if ($reporte->archivo_reporte) {
+                // Eliminar el archivo del almacenamiento, asumiendo que está en 'public'
+                Storage::delete('public/' . $reporte->archivo_reporte);
+            }
+    
+            // Eliminar el reporte de la base de datos
+            $reporte->delete();
+    
+            return response()->json(['message' => 'Reporte y archivo eliminados correctamente'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Error al eliminar el reporte'], 500);
+        }
+    }
+}
