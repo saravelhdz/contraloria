@@ -15,23 +15,91 @@ function cargarReporte(id) {
             return response.json();
         })
         .then(data => {
+            const totalBeneficiarios = (data.beneficiarios_hombres || 0) + (data.beneficiarios_mujeres || 0) + (data.beneficiarios_ninos || 0) + (data.beneficiarios_ninas || 0);
+
             const modalBody = `
-                <p><strong>Municipio:</strong> ${data.municipio.Nombre}</p>
-                <p><strong>Programa:</strong> ${data.programa.nombre_dependencia_programa}</p>
-                <p><strong>Fecha Recibido:</strong> ${data.fecha_recibido}</p>
-                <p><strong>Fecha Captura:</strong> ${data.fecha_captura}</p>
-                <p><strong>Trimestre:</strong> ${data.trimestre}</p>
-                <p><strong>Forma de Recepción:</strong> ${data.forma_recepcion}</p>
-                <p><strong>Detalles Recepción:</strong> ${data.detalles_recepcion || 'N/A'}</p>
-                <p><strong>Observaciones Relevantes:</strong> ${data.observaciones_relevantes || 'N/A'}</p>
-                <p><strong>Tratamiento Observaciones:</strong> ${data.tratamiento_observaciones || 'N/A'}</p>
-                <p><strong>Observaciones Programa:</strong> ${data.observaciones_programa || 'N/A'}</p>
-                <p><strong>Enlace:</strong> ${data.enlace ? data.enlace.name : 'Sin enlace'}</p>
-                <p><strong>Archivo:</strong> ${
-                    data.archivo_reporte 
-                        ? `<a href="/storage/${data.archivo_reporte}" target="_blank">Ver archivo</a>` 
-                        : 'No disponible'
-                }</p>`;
+                <div class="container">
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Municipio:</strong></div>
+                        <div class="col-sm-6">${data.municipio.Nombre}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Programa:</strong></div>
+                        <div class="col-sm-6">${data.programa.nombre_dependencia_programa}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Fecha Recibido:</strong></div>
+                        <div class="col-sm-6">${data.fecha_recibido}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Fecha Captura:</strong></div>
+                        <div class="col-sm-6">${data.fecha_captura}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Trimestre:</strong></div>
+                        <div class="col-sm-6">${data.trimestre}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Forma de Recepción:</strong></div>
+                        <div class="col-sm-6">${data.forma_recepcion}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Detalles Recepción:</strong></div>
+                        <div class="col-sm-6">${data.detalles_recepcion || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Observaciones Relevantes:</strong></div>
+                        <div class="col-sm-6">${data.observaciones_relevantes || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Tratamiento Observaciones:</strong></div>
+                        <div class="col-sm-6">${data.tratamiento_observaciones || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Observaciones Programa:</strong></div>
+                        <div class="col-sm-6">${data.observaciones_programa || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Tipo de apoyo:</strong></div>
+                        <div class="col-sm-6">${data.tipo_apoyo || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Importe entregado:</strong></div>
+                        <div class="col-sm-6">${data.importe_entregado || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Beneficiarios hombres:</strong></div>
+                        <div class="col-sm-6">${data.beneficiarios_hombres || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Beneficiarios mujeres:</strong></div>
+                        <div class="col-sm-6">${data.beneficiarios_mujeres || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Beneficiarios niños:</strong></div>
+                        <div class="col-sm-6">${data.beneficiarios_ninos || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Beneficiarios niñas:</strong></div>
+                        <div class="col-sm-6">${data.beneficiarios_ninas || 'N/A'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Total de beneficiarios:</strong></div>
+                        <div class="col-sm-6">${totalBeneficiarios}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Enlace:</strong></div>
+                        <div class="col-sm-6">${data.enlace ? data.enlace.name : 'Sin enlace'}</div>
+                    </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-6"><strong>Archivo:</strong></div>
+                        <div class="col-sm-6">${
+                            data.archivo_reporte 
+                                ? `<a href="/storage/${data.archivo_reporte}" target="_blank">Ver archivo</a>` 
+                                : 'No disponible'
+                        }</div>
+                    </div>
+                </div>`;
             document.getElementById('reporteModalBody').innerHTML = modalBody;
 
             // Mostrar el modal usando Bootstrap 5

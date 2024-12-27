@@ -25,6 +25,12 @@ class ReportesPrograma extends Model
         'tratamiento_observaciones',
         'archivo_reporte',
         'observaciones_programa',
+        'tipo_apoyo',
+        'importe_entregado',
+        'beneficiarios_hombres',
+        'beneficiarios_mujeres',
+        'beneficiarios_ninos',
+        'beneficiarios_ninas',
     ];
 
     public function enlace()

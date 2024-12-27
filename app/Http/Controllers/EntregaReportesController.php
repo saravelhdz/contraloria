@@ -14,6 +14,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\File;
 
 class EntregaReportesController extends Controller
 {
@@ -133,6 +135,28 @@ class EntregaReportesController extends Controller
         return response()->json($reporte);
     }
 
+    public function ObservacionesRelevantes(Request $request)
+{
+    // Validar la solicitud
+    $request->validate([
+        'observaciones_relevantes' => 'required|string|max:255',
+    ]);
+
+    // Leer el archivo de configuración
+    $path = config_path('observaciones.php');
+    $config = include $path;
+
+    // Agregar la nueva observación
+    $newObservacion = $request->input('observaciones_relevantes');
+    $config['observaciones_relevantes'][] = $newObservacion;
+
+    // Guardar el archivo de configuración actualizado
+    $content = "<?php\n\nreturn " . var_export($config, true) . ";\n";
+    File::put($path, $content);
+
+    return redirect()->back()->with('success', 'Observación agregada exitosamente.');
+}
+
     public function indexProgramas(Request $request)
 {
     $añoActual = Carbon::now()->year;
@@ -140,17 +164,25 @@ class EntregaReportesController extends Controller
 
     $programas = CatalogoEnte::where('tipo', '=', '3')->get();
     $regiones = CatalogoRegion::all();
+    $observaciones = Config::get('observaciones.observaciones_relevantes');
 
     // Consultar reportes de programas según el año seleccionado
-    $reportes = ReportesPrograma::with(['programa', 'enlace'])
+   /*  $reportes = ReportesPrograma::with(['programa', 'enlace'])
         ->whereYear('fecha_recibido', $añoSeleccionado)
         ->orderBy('trimestre')
         ->get()
         ->groupBy(function ($reporte) {
             return $reporte->id_programa_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
-        });
+        }); */
+        $reportes = ReportesPrograma::with(['programa', 'enlace'])
+            ->whereYear('fecha_recibido', $añoSeleccionado)
+            ->orderBy('trimestre')
+            ->get()
+            ->groupBy(function ($reporte) {
+                return $reporte->id_programa_fk . '-' . $reporte->id_municipio_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
+            });
 
-    return view('SeguimientoProgramas.reportes_programas', compact('regiones', 'programas', 'reportes', 'añoSeleccionado'));
+    return view('SeguimientoProgramas.reportes_programas', compact('regiones', 'programas', 'reportes', 'añoSeleccionado','observaciones'));
 }
 
     /**
@@ -169,7 +201,13 @@ class EntregaReportesController extends Controller
             'observaciones_relevantes' => 'nullable|string|max:160',
             'tratamiento_observaciones' => 'nullable|string|max:160',
             'observaciones_programa' => 'nullable|string',
-            'archivo_reporte' => 'required|file|mimes:pdf|max:10240',
+            'archivo_reporte' => 'nullable|file|mimes:pdf|max:10240',
+            'tipo_apoyo' => 'required|string|in:EFECTIVO,TARJETA,VALES,ESPECIE,NINGUNO',
+            'importe_entregado' => 'nullable|numeric',
+            'beneficiarios_hombres' => 'nullable|numeric',
+            'beneficiarios_mujeres' => 'nullable|numeric',
+            'beneficiarios_ninos' => 'nullable|numeric',
+            'beneficiarios_ninas' => 'nullable|numeric',
         ]);
 
         // Obtener el usuario autenticado como enlace
@@ -183,9 +221,12 @@ class EntregaReportesController extends Controller
 
         // Verificar si ya existe un reporte con el mismo trimestre y año para este programa
         $reporteExistente = ReportesPrograma::where('id_programa_fk', $validatedData['id_programa_fk'])
-            ->where('trimestre', $validatedData['trimestre'])
-            ->whereYear('fecha_recibido', $anioRecibido)
-            ->exists();
+        ->where('id_municipio_fk', $validatedData['id_municipio_fk'])
+        ->where('trimestre', $validatedData['trimestre'])
+        ->whereYear('fecha_recibido', $anioRecibido)
+        ->exists();
+
+
 
         if ($reporteExistente) {
             return redirect()

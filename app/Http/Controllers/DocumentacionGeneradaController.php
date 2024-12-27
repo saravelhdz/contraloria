@@ -4,11 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AcreditacionComite;
 use Carbon\Carbon;
-use App\Models\CatalogoMunicipio;
-use App\Models\Buzone;
 use App\Models\ComentariosBuzon;
-use Auth;
-use App\Models\ComentariosBuzone;
 use PDF;
 use App\Models\IntegrantesComite;
 
@@ -94,7 +90,7 @@ Directora de Contraloría Social</strong><br><br><br><br></div>
         ])->find($id);
 
         $meses3 = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-        $fecha3 = Carbon::parse($datos->fecha_validado);
+        $fecha3 = Carbon::parse($datos->acreditacionComite->fecha_validado);
         $mes3 = $meses3[$fecha3->format('n') - 1];
         $input3 = $fecha3->format('d') . ' de ' . $mes3 . ' de ' . $fecha3->format('Y');
 
@@ -118,7 +114,7 @@ ACREDITACIÓN</font><br><br>';
 <br><font style="color:#616161;">Integrante al Comité de Contraloría Social del Municipio </font><br><br><font size="20" style="color:#9D2449;">' .
             $datos->acreditacionComite->municipio->Nombre .
             '</font><br><font style="color:#616161;">Folio comite: ' .
-            $datos->folio_comite .
+            $datos->acreditacionComite->folio_comite .
             ' <br><br><br>
             Quien se desempeñará por el período de gestión de enero a diciembre del 2024.
 Lo anterior, para realizar actividades y funciones de vigilancia, verificación, seguimiento,

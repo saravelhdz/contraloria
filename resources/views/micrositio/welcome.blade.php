@@ -255,9 +255,10 @@
                             <span class="text-muted mt-2 mb-0">ZAPOTECO DE LA SIERRA JUÁREZ - DIDZA XHIDZA</span>
                         </a>
                     </div>
-                    <small style="color: red">Como media de inclusión la Guía Práctica para Contraloras y Contralores
-                        Sociales se encuentra disponible en Sistema Braille en las Oficinas de la Dirección de
-                        Contraloría Social</small>
+                    <small style="color: red; text-align: justify; display: block;">
+                        Como medida de inclusión, la Guía Práctica para Contraloras y Contralores Sociales se encuentra disponible en Sistema Braille en las Oficinas de la Dirección de Contraloría Social.
+                    </small>
+                    
                 </div>
 
     </section>
@@ -290,7 +291,7 @@
                                 de Contraloría Social</span></h3>
                         <br><br><br>
                         <video width="100%" height="100%" controls>
-                            <source src="files/video verificacion de control de calidad.mp4" type="video/mp4">
+                            <source src="files/video verificacion de control de calidad.mp4" type="video/mp4" loading="lazy">
                             Video verificación de control de calidad de obras públicas.
                         </video>
                     </div>

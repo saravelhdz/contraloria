@@ -6,29 +6,34 @@
         {{ __('Reportes de programas') }}
     </x-slot>
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <form method="GET" action="{{ route('reportes_programas.index') }}">
-            <div class="row align-items-center">
-                <div class="col-auto">
-                    <label for="año" class="form-label">Selecciona Año:</label>
-                </div>
-                <div class="col-auto">
-                    <select name="año" id="año" class="form-select">
-                        @for ($year = \Carbon\Carbon::now()->year; $year >= 2000; $year--)
-                            <option value="{{ $year }}" {{ $year == $añoSeleccionado ? 'selected' : '' }}>
-                                {{ $year }}</option>
-                        @endfor
-                    </select>
-                </div>
-                <div class="col-auto">
-                    <button type="submit" class="btn btn-primary">Consultar</button>
-                </div>
+        <form method="GET" action="{{ route('reportes_programas.index') }}" class="d-flex align-items-center">
+            <div class="me-2">
+                <label for="año" class="form-label">Selecciona Año:</label>
+            </div>
+            <div class="me-2">
+                <select name="año" id="año" class="form-select">
+                    @for ($year = \Carbon\Carbon::now()->year; $year >= 2000; $year--)
+                        <option value="{{ $year }}" {{ $year == $añoSeleccionado ? 'selected' : '' }}>
+                            {{ $year }}</option>
+                    @endfor
+                </select>
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary">Consultar</button>
             </div>
         </form>
-        @can('crear reporte seguimiento')
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#programaModal">
-                Agregar reporte
-            </button>
-        @endcan
+        <div>
+            @can('crear reporte seguimiento')
+                <button type="button" class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#programaModal">
+                    Agregar reporte
+                </button>
+            @endcan
+            @can('agregar observaciones relevantes')
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#observacionesModal">
+                    Agregar Observación relevante
+                </button>
+            @endcan
+        </div>
     </div>
     <div class="row">
         <div class="col-sm-12">
@@ -103,5 +108,5 @@
     @include('SeguimientoProgramas.partials.modalReporteProgramas')
 </x-app-layout>
 
-<script src="{{ asset('js/SeguimientoProgramas/reportesProgramas.js') }}"></script>
+<script src="{{ asset('js/SPS/reportesProgramas.js') }}"></script>
 <meta name="csrf-token" content="{{ csrf_token() }}">

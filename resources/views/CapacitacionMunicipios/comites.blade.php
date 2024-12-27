@@ -66,8 +66,8 @@
                                             <td>
                                                 <h5 class="my-0">Acreditación</h5>
                                                 <p class="mb-0 txt-muted"><small class="me-2"><b>Fecha:</b>
-                                                        {{ $comite && $comite->elaboracion_acreditacion ? \Carbon\Carbon::parse($comite->elaboracion_acreditacion)->format('d/m/Y') : 'S/A' }}</small>
-                                                    <small><b>Acreditó:</b>
+                                                        {{ $comite && $comite->elaboracion_acreditacion ? \Carbon\Carbon::parse($comite->fecha_validado)->format('d/m/Y') : 'S/A' }}</small>
+                                                    <small><b>Enlace:</b>
                                                         {{ $comite->usuarioRegistro->name ?? '-' }} </small>
                                                 </p>
                                                 <p></p>
@@ -161,7 +161,7 @@
             <h6 class="mb-1">Acta de Asamblea</h6>
         </div>
         <div>
-            <a href="${data.archivo_acta}" class="btn btn-outline-success me-2" download>
+            <a href="${data.archivo_acta}" class="btn btn-outline-success me-2" Target="_blank">
                 <i class="ri-download-2-line"></i> Descargar
             </a>
             ${canDeleteFile ? `
@@ -188,7 +188,7 @@
                         <h6 class="mb-1">Lista de Asistencia</h6>
                     </div>
                     <div>
-                        <a href="${data.archivo_lista}" class="btn btn-outline-success me-2" download>
+                        <a href="${data.archivo_lista}" class="btn btn-outline-success me-2" Target="_blank">
                             <i class="ri-download-2-line"></i> Descargar
                         </a>
                         ${canDeleteFile ? `
@@ -247,7 +247,7 @@
                             sectionElement.innerHTML = `
                         <div class="d-flex align-items-center border p-3 rounded justify-content-between">
                             <h6 class="mb-1">${sectionId === 'uploadSection1' ? 'Acta de Asamblea' : 'Lista de Asistencia'}</h6>
-                            <a href="${data.fileUrl}" class="btn btn-outline-success me-2" download>
+                            <a href="${data.fileUrl}" class="btn btn-outline-success me-2" Target="_blank">
                                 <i class="ri-download-2-line"></i> Descargar
                             </a>
                             <button class="btn btn-outline-danger" onclick="eliminarArchivo('${data.comite_id}', '${data.fileType}', '${sectionId}')">

@@ -12,7 +12,7 @@
 
     <script src="{{ asset('assets/js/hyper-config.js') }}"></script>
     <!-- App favicon -->
-    <link rel="shortcut icon" href="{{ asset('assets/images/favicon.ico') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
     <!-- App css -->
     <link href="{{ asset('assets/css/app-saas.css') }}" rel="stylesheet" type="text/css" id="app-style" />
     <!-- Icons css -->

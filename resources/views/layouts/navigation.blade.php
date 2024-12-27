@@ -15,8 +15,10 @@
                             </a>
                             <div class="dropdown-menu" aria-labelledby="topnav-dashboards">
                                 <a href="{{ route('comites.index') }}" class="dropdown-item">Comités</a>
+                                @can('ver reportes')
                                 <a href=" {{ route('resumen.index') }}" class="dropdown-item">Resumen
                                     de Acreditaciones</a>
+                                    @endcan
                             </div>
                         </li>
                     @endif

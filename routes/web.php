@@ -16,7 +16,7 @@ use App\Http\Controllers\ObrasController;
 
 //RUTAS MICROSITIO
 Route::get('/', [WelcomeController::class, 'index']);
-Route::view('contraloriasocial', '/micrositio/contraloriasocial')->name('contraloriasocial');
+Route::view('contraloria', '/micrositio/contraloriasocial')->name('contraloriasocial');
 Route::view('formatos', '/micrositio/formatos')->name('formatos');
 Route::view('presupuesto2023', '/micrositio/presupuesto2023')->name('presupuesto2023');
 Route::view('buzones', '/micrositio/buzones')->name('buzones');
@@ -121,6 +121,7 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::get('/informe_reportes', [EntregaReportesController::class, 'indexinforme'])->name('reportes.informes');
     Route::delete('/_eliminar_reportes_obra/{id}', [EntregaReportesController::class, 'destroyObra'])->name('reportes_obra.destroy');
     Route::delete('/_eliminar_reportes_programas/{id}', [EntregaReportesController::class, 'destroyPrograma'])->name('reportes_programas.destroy');
+    Route::post('/observaciones_relevantes', [EntregaReportesController::class, 'ObservacionesRelevantes'])->name('observaciones_relevantes.store');
     //OBRAS
     Route::get('/obras', [ObrasController::class, 'index'])->name('obras.index');
     Route::post('/guardar_obras', [ObrasController::class, 'store'])->name('obras.store');

@@ -101,12 +101,12 @@ class WelcomeController extends Controller
     {
         $comitesAcreditados = $this->getComitesCount($currentYear, 4);
         $comitesCapacitados = $this->getComitesCount($currentYear, 6);
-        $ultimosMovimientos = $this->getUltimosMovimientos($currentYear);
+        $ultimosmovimientos = $this->getUltimosMovimientos($currentYear);
         $totalIntegrantes = $this->getTotalIntegrantes($currentYear);
         $comitesPromocion = $this->getComitesPromocion($currentYear);
         $conteoMensual = $this->getConteoMensual($currentYear);
 
-        return view('dashboard', compact('comitesAcreditados', 'comitesCapacitados', 'totalIntegrantes', 'comitesPromocion', 'ultimosMovimientos', 'conteoMensual'));
+        return view('dashboard', compact('comitesAcreditados', 'comitesCapacitados', 'totalIntegrantes', 'comitesPromocion', 'ultimosmovimientos', 'conteoMensual'));
     }
 
     private function dashboardAC()

@@ -429,7 +429,7 @@
         return data[fileType] ? `
        <div class="d-flex align-items-center border p-3 rounded justify-content-between">
            <h6 class="mb-1">${label}</h6>
-           <a href="${data[fileType]}" class="btn btn-outline-success me-2" download>
+           <a href="${data[fileType]}" class="btn btn-outline-success me-2" Target="_blank">
                <i class="ri-download-2-line"></i> Descargar
            </a>
            ${canEditIntegrante ? `
