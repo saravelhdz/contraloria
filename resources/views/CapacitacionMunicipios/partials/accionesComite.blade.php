@@ -1,11 +1,11 @@
     @if ($municipio->comites->isEmpty())
     @can('crear comite')
-        <a type="button" class="btn btn-secondary" title="Registrar" href="{{ route('crearComite', $municipio->ID) }}">
-            <i class="ri-file-edit-fill"></i>
-        </a>
+    <a type="button" class="btn btn-secondary" title="Registrar" href="{{ route('crearComite', ['id' => $municipio->ID, 'year' => $añoSeleccionado]) }}">
+        <i class="ri-file-edit-fill"></i>
+    </a>   
         @endcan
     @else
-        <a type="button" class="btn btn-secondary" title="Editar" href="{{ route('crearComite', $municipio->ID) }}">
+        <a type="button" class="btn btn-secondary" title="Editar" href="{{ route('crearComite', ['id' => $municipio->ID, 'year' => $añoSeleccionado]) }}">
             <i class="ri-pencil-fill"></i>
         </a>
     @endif

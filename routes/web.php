@@ -51,7 +51,7 @@ Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
 
     //comites
     Route::get('/comites', [ComiteController::class, 'index'])->name('comites.index');
-    Route::get('/registrar_comite/{id}', [ComiteController::class, 'crearComite'])->name('crearComite');
+    Route::get('/registrar_comite/{id}/{year}', [ComiteController::class, 'crearComite'])->name('crearComite');
     Route::post('/guardar_comite', [ComiteController::class, 'store'])->name('comites.store');
     Route::put('/editar_comites/{id}', [ComiteController::class, 'update'])->name('comites.update');
     Route::post('/subir_documentacion/{fileType}', [ComiteController::class, 'uploadDocumentacion'])->name('comites.documentacion');

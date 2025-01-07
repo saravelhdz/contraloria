@@ -73,7 +73,7 @@
                                                         @if ($region->total_integrantes > 0)
                                                             <a href="#"
                                                                 class="btn btn-outline-primary rounded-pill integrantes-link"
-                                                                data-anio="{{ now()->year }}"
+                                                                data-anio="{{ $selectedYear }}"
                                                                 data-region="{{ $region->region }}">
                                                                 {{ $region->total_integrantes }}
                                                             </a>
@@ -92,7 +92,7 @@
                                                             <a href="#"
                                                                 class="btn btn-outline-primary rounded-pill detalle-link"
                                                                 data-tipo="municipios_solo_mujeres"
-                                                                data-anio="{{ now()->year }}"
+                                                                data-anio="{{ $selectedYear }}"
                                                                 data-region="{{ $region->region }}">
                                                                 {{ $region->municipios_solo_mujeres }}
                                                             </a>
@@ -105,7 +105,7 @@
                                                             <a href="#"
                                                                 class="btn btn-outline-primary rounded-pill detalle-link"
                                                                 data-tipo="municipios_solo_hombres"
-                                                                data-anio="{{ now()->year }}"
+                                                                data-anio="{{ $selectedYear }}"
                                                                 data-region="{{ $region->region }}">
                                                                 {{ $region->municipios_solo_hombres }}
                                                             </a>
@@ -118,7 +118,7 @@
                                                             <a href="#"
                                                                 class="btn btn-outline-primary rounded-pill detalle-link"
                                                                 data-tipo="municipios_con_al_menos_1_mujer"
-                                                                data-anio="{{ now()->year }}"
+                                                                data-anio="{{ $selectedYear }}"
                                                                 data-region="{{ $region->region }}">
                                                                 {{ $region->municipios_con_al_menos_1_mujer }}
                                                             </a>

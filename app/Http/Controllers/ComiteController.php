@@ -26,10 +26,10 @@ class ComiteController extends Controller
     }
 
 
-    public function crearComite($id)
+    public function crearComite($id, $year)
     {
         $municipio = CatalogoMunicipio::where('ID', $id)->firstOrFail();
-        $comite = AcreditacionComite::where('id_catalogo_municipio_fk', $id)->first();
+        $comite = AcreditacionComite::where('id_catalogo_municipio_fk', $id)->where('ejercicio', $year)->first();
         return view('CapacitacionMunicipios/registrarComite', compact('municipio', 'id', 'comite'));
     }
 
@@ -51,7 +51,9 @@ class ComiteController extends Controller
         ]);
 
         // Obtener el año actual
-        $anioEjercicio = Carbon::now()->year;
+        // $anioEjercicio = Carbon::now()->year;
+        $anio = $validatedData['elaboracion_acreditacion'];
+        $anioEjercicio = date('Y', strtotime($anio));
 
         // Verificar si ya existe un comité para el municipio y el ejercicio actual
         $comiteExistente = AcreditacionComite::where('id_catalogo_municipio_fk', $request->id_catalogo_municipio_fk)

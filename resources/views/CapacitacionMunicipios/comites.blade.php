@@ -28,7 +28,7 @@
                 <div class="col-sm-12">
                     <div class="card widget-flat">
                         <div class="card-body">
-                            <table id="basic-datatable" class="table dt-responsive nowrap w-100">
+                            <table id="state-saving-datatable" class="table activate-select dt-responsive  w-100">
                                 <thead>
                                     <tr class="text-center">
                                         <th>Folio</th>

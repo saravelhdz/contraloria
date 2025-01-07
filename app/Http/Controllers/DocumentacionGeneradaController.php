@@ -116,7 +116,7 @@ ACREDITACIÓN</font><br><br>';
             '</font><br><font style="color:#616161;">Folio comite: ' .
             $datos->acreditacionComite->folio_comite .
             ' <br><br><br>
-            Quien se desempeñará por el período de gestión de enero a diciembre del 2024.
+            Quien se desempeñará por el período de gestión de enero a diciembre del ' . now()->year. '
 Lo anterior, para realizar actividades y funciones de vigilancia, verificación, seguimiento,
 y evaluación de las obras y programas sociales que se ejecuten con
 recursos públicos federales, estatales y municipales.</font><br><br><br><br><br><br><br>

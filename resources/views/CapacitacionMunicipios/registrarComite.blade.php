@@ -70,6 +70,9 @@
                                                     {{ ($comite->oicm ?? '') == 'Comisión de Rendición de Cuentas, Transparencia y Acceso a la Información' ? 'selected' : '' }}>
                                                     Comisión de Rendición de Cuentas, Transparencia y Acceso a la
                                                     Información</option>
+                                                <option
+                                                    {{ ($comite->oicm ?? '') == 'Ninguno' ? 'selected' : '' }}>
+                                                    Ninguno</option>
                                             </select>
                                         </div>
                                     </div>
