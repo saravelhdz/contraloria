@@ -7,8 +7,9 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div id="uploadSection1" class="mb-4"></div>
-                <div id="uploadSection2"></div>
+                <div id="uploadSection1"></div><br>
+                <div id="uploadSection2"></div><br>
+                <div id="uploadSection3"></div><br>
             </div>
         </div>
     </div>

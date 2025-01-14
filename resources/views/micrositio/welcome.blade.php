@@ -195,13 +195,8 @@
                                 src="{{ asset('img/eje-buzones.png') }}" alt="">
                         </div>
                         <h4 class="mt-3">BUZONES DE ATENCIÓN CIUDADANA</h4>
-                        <a target="_blank" class="text-center" href="{{ asset('files/RESULTADOS.pdf') }}">
-                            <span class="text-muted mt-2 mb-0">RESULTADOS 2024</span>
-                            <br>
-                            <a target="_blank" class="text-center"
-                                href="{{ asset('files/RESULTADOS EVALUAR PARA MEJORAR.pdf') }}">
-                                <span class="text-muted mt-2 mb-0">RESULTADOS 2023</span>
-                            </a>
+                        <a target="_blank" class="text-center" href="{{ asset('files/REPORTE ANUAL BUZONES 2024.pdf') }}">
+                            <span class="text-muted mt-2 mb-0">RESULTADOS 2024</span></a>
                     </div>
                 </div>
 
@@ -212,8 +207,11 @@
                                 src="{{ asset('img/eje-evaluar-para-mejorar.png') }}" alt="">
                         </div>
                         <h4 class="mt-3">EVALUAR PARA MEJORAR</h4>
-                        <a target="_blank" class="text-center" href="{{ asset('files/EVALUAR PARA MEJORAR.pdf') }}">
-                            <span class="text-muted mt-2 mb-0">EVALUAR PARA MEJORAR</span>
+                        <a target="_blank" class="text-center" href="{{ asset('files/Reporte Evaluar para Mejorar 2024.pdf') }}">
+                            <span class="text-muted mt-2 mb-0">RESULTADOS 2024</span>
+                        </a> <br>
+                        <a target="_blank" class="text-center" href="{{ asset('files/Reporte Evaluar para Mejorar 2023.pdf') }}">
+                            <span class="text-muted mt-2 mb-0">RESULTADOS 2023</span>
                         </a>
                     </div>
                 </div>

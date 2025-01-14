@@ -16,6 +16,7 @@
             data-bs-target="#uploadModal" data-id="{{ $comite->id_acreditacion ?? '' }}"
             data-archivo-acta="{{ $comite->archivo_acta ?? '' }}"
             data-archivo-lista="{{ $comite->archivo_lista ?? '' }}"
+            data-archivo-datosmuni="{{ $comite->archivo_datos_municipio ?? '' }}"
             data-comite-estatus="{{ $comite->estatus ?? '' }}">
             <i class="ri-upload-cloud-2-fill" title="Cargar documentacion comite"></i>
         </button>

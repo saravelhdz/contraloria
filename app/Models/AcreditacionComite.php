@@ -30,6 +30,7 @@ class AcreditacionComite extends Model
         'promocion_difusion',
         'fecha_validado',
         'fecha_capacitado',
+        'archivo_datos_comite',
     ];
 
     protected static function boot()

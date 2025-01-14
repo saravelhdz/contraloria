@@ -112,163 +112,108 @@
 
     <script>
         function openModal(comiteId) {
-            // Asigna el ID del comité al campo oculto en el formulario del modal
             document.getElementById("comiteId").value = comiteId;
-
-            // Cambia la acción del formulario a la ruta del comité seleccionado
             const form = document.getElementById("fechaForm");
             form.action = `/comite/validacion/${comiteId}`;
         }
-
+    
         function openCapacitadosModal(comiteId) {
             const form = document.getElementById('capacitadosForm');
-
             form.action = `{{ route('comites.capacitados', ':id') }}`.replace(':id', comiteId);
-
-            // Limpiar el formulario cada vez que se abre
             form.reset();
-
-            // Muestra el modal
             $('#capacitadosModal').modal('show');
         }
-
-
+    
         const hasDeletePermission = @json(auth()->user()->can('eliminar documentacion comite'));
-
+    
         document.addEventListener('DOMContentLoaded', function() {
             var uploadModal = document.getElementById('uploadModal');
             uploadModal.addEventListener('show.bs.modal', function(event) {
                 var button = event.relatedTarget;
                 var comiteId = button.getAttribute('data-id');
-                const comiteEstatus = parseInt(button.getAttribute('data-comite-estatus'),
-                    10); // Asegúrate de que es un número
-
-                // Definir `canDeleteFile` en JavaScript usando el estatus del comité y el permiso del usuario
-                const canDeleteFile = hasDeletePermission || (comiteEstatus !== 3 && comiteEstatus !== 4 &&
-                    comiteEstatus !== 6);
-
-                // Llamada a AJAX para obtener el estado actualizado de los archivos
+                const comiteEstatus = parseInt(button.getAttribute('data-comite-estatus'), 10);
+                const canDeleteFile = hasDeletePermission || (comiteEstatus !== 3 && comiteEstatus !== 4 && comiteEstatus !== 6);
+    
                 fetch(`/comites/${comiteId}/documentacion`)
                     .then(response => response.json())
                     .then(data => {
-                        var section1 = document.getElementById('uploadSection1');
-                        var section2 = document.getElementById('uploadSection2');
-
-                        // Actualizar Acta de Asamblea en el modal
-                        section1.innerHTML = data.archivo_acta ? `
-    <div class="d-flex align-items-center border p-3 rounded justify-content-between">
-        <div>
-            <h6 class="mb-1">Acta de Asamblea</h6>
-        </div>
-        <div>
-            <a href="${data.archivo_acta}" class="btn btn-outline-success me-2" Target="_blank">
-                <i class="ri-download-2-line"></i> Descargar
-            </a>
-            ${canDeleteFile ? `
-                <button class="btn btn-outline-danger" onclick="eliminarArchivo('${comiteId}', 'acta_asamblea', 'uploadSection1')">
-                    <i class="ri-delete-bin-2-line"></i> Eliminar
-                </button>` : ''}
-        </div>
-    </div>
-` : `
-    <form id="uploadForm1" action="{{ route('comites.documentacion', ['fileType' => 'acta_asamblea']) }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        <input type="hidden" name="comite_id" value="${comiteId}">
-        <div class="border p-3 rounded">
-            <label for="file1" class="form-label">Acta de Asamblea</label>
-            <input type="file" class="form-control" accept=".pdf" name="file" required onchange="uploadFile('uploadForm1', 'uploadSection1')">
-        </div>
-    </form>
-`;
-
-                        // Actualizar Lista de Asistencia en el modal
-                        section2.innerHTML = data.archivo_lista ? `
-                <div class="d-flex align-items-center border p-3 rounded mt-4 justify-content-between">
-                    <div>
-                        <h6 class="mb-1">Lista de Asistencia</h6>
-                    </div>
-                    <div>
-                        <a href="${data.archivo_lista}" class="btn btn-outline-success me-2" Target="_blank">
+                        updateSection('uploadSection1', 'Acta de Asamblea', 'acta_asamblea', data.archivo_acta, comiteId, canDeleteFile);
+                        updateSection('uploadSection2', 'Lista de Asistencia', 'lista_asistencia', data.archivo_lista, comiteId, canDeleteFile);
+                        updateSection('uploadSection3', 'Datos del Municipio', 'datos_municipio', data.archivo_datos_municipio, comiteId, canDeleteFile);
+                    })
+                    .catch(error => console.error('Error al obtener el estado de la documentación:', error));
+            });
+        });
+    
+        function updateSection(sectionId, label, fileType, fileUrl, comiteId, canDeleteFile) {
+            const sectionElement = document.getElementById(sectionId);
+            if (fileUrl) {
+                sectionElement.innerHTML = `
+                    <div class="d-flex align-items-center border p-3 rounded justify-content-between">
+                        <h6 class="mb-1">${label}</h6>
+                        <a href="${fileUrl}" class="btn btn-outline-success me-2" target="_blank">
                             <i class="ri-download-2-line"></i> Descargar
                         </a>
                         ${canDeleteFile ? `
-                            <button class="btn btn-outline-danger" onclick="eliminarArchivo('${comiteId}', 'lista_asistencia', 'uploadSection2')">
+                            <button class="btn btn-outline-danger" onclick="eliminarArchivo('${comiteId}', '${fileType}', '${sectionId}')">
                                 <i class="ri-delete-bin-2-line"></i> Eliminar
                             </button>` : ''}
                     </div>
-                </div>
-            ` : `
-                <form id="uploadForm2" action="{{ route('comites.documentacion', ['fileType' => 'lista_asistencia']) }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <input type="hidden" name="comite_id" value="${comiteId}">
-                    <div class="border p-3 rounded mt-4">
-                        <label for="file2" class="form-label">Lista de Asistencia</label>
-                        <input type="file" class="form-control" name="file" accept=".pdf" required onchange="uploadFile('uploadForm2', 'uploadSection2')">
-                    </div>
-                </form>
-            `;
-                    })
-                    .catch(error => console.error('Error al obtener el estado de la documentación:',
-                        error));
-            });
-        });
-
-        // Función para mostrar el loader
+                `;
+            } else {
+                sectionElement.innerHTML = `
+                    <form id="uploadForm${fileType}" action="/subir_documentacion/${fileType}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input type="hidden" name="comite_id" value="${comiteId}">
+                        <div class="border p-3 rounded">
+                            <label class="form-label">${label}</label>
+                            <input type="file" class="form-control" name="file" accept=".pdf" required onchange="uploadFile('uploadForm${fileType}', '${sectionId}')">
+                        </div>
+                    </form>
+                `;
+            }
+        }
+    
         function mostrarLoader() {
             document.getElementById('overlay').style.display = 'block';
             document.getElementById('loader').style.display = 'block';
         }
-
-        // Función para ocultar el loader
+    
         function ocultarLoader() {
             document.getElementById('overlay').style.display = 'none';
             document.getElementById('loader').style.display = 'none';
         }
-
+    
         function uploadFile(formId, sectionId) {
             var form = document.getElementById(formId);
             var formData = new FormData(form);
-
+    
             mostrarLoader();
-
+    
             fetch(form.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    ocultarLoader();
-                    if (data.success) {
-                        var sectionElement = document.getElementById(sectionId);
-                        if (sectionElement) {
-                            sectionElement.innerHTML = `
-                        <div class="d-flex align-items-center border p-3 rounded justify-content-between">
-                            <h6 class="mb-1">${sectionId === 'uploadSection1' ? 'Acta de Asamblea' : 'Lista de Asistencia'}</h6>
-                            <a href="${data.fileUrl}" class="btn btn-outline-success me-2" Target="_blank">
-                                <i class="ri-download-2-line"></i> Descargar
-                            </a>
-                            <button class="btn btn-outline-danger" onclick="eliminarArchivo('${data.comite_id}', '${data.fileType}', '${sectionId}')">
-                                <i class="ri-delete-bin-2-line"></i> Eliminar
-                            </button>
-                        </div>
-                    `;
-                        }
-                    } else {
-                        alert(data.message || "Error al cargar el archivo");
-                    }
-                })
-                .catch(error => {
-                    ocultarLoader();
-                    console.error('Error:', error);
-                    alert("Hubo un problema al cargar el archivo. Revisa los logs.");
-                });
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                ocultarLoader();
+                if (data.success) {
+                    updateSection(sectionId, sectionId === 'uploadSection1' ? 'Acta de Asamblea' : sectionId === 'uploadSection2' ? 'Lista de Asistencia' : 'Datos del Municipio', data.fileType, data.fileUrl, data.comite_id, true);
+                } else {
+                    alert(data.message || "Error al cargar el archivo");
+                }
+            })
+            .catch(error => {
+                ocultarLoader();
+                console.error('Error:', error);
+                alert("Hubo un problema al cargar el archivo. Revisa los logs.");
+            });
         }
-
+    
         function eliminarArchivo(comiteId, fileType, sectionId) {
-            // Confirmación de eliminación usando SweetAlert
             Swal.fire({
                 title: '¿Estás seguro?',
                 text: "Esta acción eliminará el archivo de forma permanente.",
@@ -282,58 +227,35 @@
                 if (result.isConfirmed) {
                     mostrarLoader();
                     fetch(`/comites/eliminar-documento`, {
-                            method: 'DELETE',
-                            headers: {
-                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                'Content-Type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                comite_id: comiteId,
-                                fileType: fileType
-                            })
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            comite_id: comiteId,
+                            fileType: fileType
                         })
-                        .then(response => response.json())
-                        .then(data => {
-                            ocultarLoader();
-                            if (data.success) {
-                                Swal.fire(
-                                    'Eliminado!',
-                                    data.message,
-                                    'success'
-                                );
-                                // Actualizar el modal para mostrar el campo de carga después de eliminar el archivo
-                                var sectionElement = document.getElementById(sectionId);
-                                if (sectionElement) {
-                                    sectionElement.innerHTML = `
-                        <form id="uploadForm${fileType === 'acta_asamblea' ? '1' : '2'}" action="/subir_documentacion/${fileType}" method="POST" enctype="multipart/form-data">
-                            @csrf
-                            <input type="hidden" name="comite_id" value="${comiteId}">
-                            <div class="border p-3 rounded">
-                                <label class="form-label">${fileType === 'acta_asamblea' ? 'Acta de Asamblea' : 'Lista de Asistencia'}</label>
-                                <input type="file" class="form-control" name="file" required onchange="uploadFile('uploadForm${fileType === 'acta_asamblea' ? '1' : '2'}', '${sectionId}')">
-                            </div>
-                        </form>
-                    `;
-                                }
-                            } else {
-                                Swal.fire(
-                                    'Error',
-                                    data.message || "Error al eliminar el archivo",
-                                    'error'
-                                );
-                            }
-                        })
-                        .catch(error => {
-                            ocultarLoader();
-                            console.error('Error:', error);
-                            Swal.fire(
-                                'Error',
-                                "Hubo un problema al eliminar el archivo. Revisa los logs.",
-                                'error'
-                            );
-                        });
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        ocultarLoader();
+                        if (data.success) {
+                            Swal.fire('Eliminado!', data.message, 'success');
+                            updateSection(sectionId, sectionId === 'uploadSection1' ? 'Acta de Asamblea' : sectionId === 'uploadSection2' ? 'Lista de Asistencia' : 'Datos del Municipio', fileType, null, comiteId, true);
+                        } else {
+                            Swal.fire('Error', data.message || "Error al eliminar el archivo", 'error');
+                        }
+                    })
+                    .catch(error => {
+                        ocultarLoader();
+                        console.error('Error:', error);
+                        Swal.fire('Error', "Hubo un problema al eliminar el archivo. Revisa los logs.", 'error');
+                    });
                 }
             });
         }
     </script>
+    
+    
 </x-app-layout>

@@ -146,7 +146,7 @@ class ComiteController extends Controller
         try {
             // Validación de archivo y comite_id
             $request->validate([
-                'file' => 'required|file|mimes:pdf,jpeg,png|max:2048',  // Limitar a ciertos tipos de archivo y tamaño máximo
+                'file' => 'required|file|mimes:pdf,jpeg,png|max:102400',  // Limitar a ciertos tipos de archivo y tamaño máximo
                 'comite_id' => 'required|exists:acreditacion_comites,id_acreditacion', // Asegura que el comité exista
             ]);
 
@@ -164,6 +164,8 @@ class ComiteController extends Controller
                 $comite->archivo_acta = $path;
             } elseif ($fileType === 'lista_asistencia') {
                 $comite->archivo_lista = $path;
+            } elseif ($fileType === 'datos_municipio') {
+                $comite->archivo_datos_municipio = $path;
             }
 
             $comite->save();
@@ -180,36 +182,42 @@ class ComiteController extends Controller
     }
 
     public function eliminarDocumento(Request $request)
-    {
-        $request->validate([
-            'comite_id' => 'required|exists:acreditacion_comites,id_acreditacion',
-            'fileType' => 'required|string|in:acta_asamblea,lista_asistencia'
-        ]);
+{
+    $request->validate([
+        'comite_id' => 'required|exists:acreditacion_comites,id_acreditacion',
+        'fileType' => 'required|string|in:acta_asamblea,lista_asistencia,datos_municipio'
+    ]);
 
-        $comite = AcreditacionComite::findOrFail($request->comite_id);
-        $fileType = $request->fileType;
+    $comite = AcreditacionComite::findOrFail($request->comite_id);
+    $fileType = $request->fileType;
 
-        // Determina la columna y ruta de archivo a eliminar
-        $archivoColumna = $fileType === 'acta_asamblea' ? 'archivo_acta' : 'archivo_lista';
-        $archivoPath = $comite->$archivoColumna;
+    // Determina la columna y ruta de archivo a eliminar
+    $archivoColumna = match ($fileType) {
+        'acta_asamblea' => 'archivo_acta',
+        'lista_asistencia' => 'archivo_lista',
+        'datos_municipio' => 'archivo_datos_municipio',
+    };
+    
+    $archivoPath = $comite->$archivoColumna;
 
-        if ($archivoPath && Storage::disk('public')->exists($archivoPath)) {
-            Storage::disk('public')->delete($archivoPath);
-            $comite->$archivoColumna = null;
-            $comite->estatus = 5;
-            $comite->save();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Archivo eliminado correctamente.',
-            ]);
-        }
+    if ($archivoPath && Storage::disk('public')->exists($archivoPath)) {
+        Storage::disk('public')->delete($archivoPath);
+        $comite->$archivoColumna = null;
+        $comite->estatus = 5; // Si este estatus depende del archivo, puede mantenerse o ajustarse según sea necesario
+        $comite->save();
 
         return response()->json([
-            'success' => false,
-            'message' => 'El archivo no existe o ya ha sido eliminado.',
-        ], 404);
+            'success' => true,
+            'message' => 'Archivo eliminado correctamente.',
+        ]);
     }
+
+    return response()->json([
+        'success' => false,
+        'message' => 'El archivo no existe o ya ha sido eliminado.',
+    ], 404);
+}
+
 
     public function obtenerEstadoDocumentacion($id)
     {
@@ -218,6 +226,7 @@ class ComiteController extends Controller
         return response()->json([
             'archivo_acta' => $comite->archivo_acta ? asset("storage/{$comite->archivo_acta}") : null,
             'archivo_lista' => $comite->archivo_lista ? asset("storage/{$comite->archivo_lista}") : null,
+            'archivo_datos_municipio' => $comite->archivo_datos_municipio ? asset("storage/{$comite->archivo_datos_municipio}") : null,
         ]);
     }
 
