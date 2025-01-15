@@ -42,7 +42,7 @@
                             aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
                             <div class="accordion-body">
                                 <div class="text-end mb-3">
-                                    <a href="{{ route('export.to.excel', ['reportType' => 'reporte_comites']) }}"
+                                    <a href="{{ route('export.to.excel', ['reportType' => 'reporte_comites', 'selectedYear' => $selectedYear]) }}"
                                         class="btn btn-outline-success">
                                         <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
                                     </a>
@@ -169,7 +169,7 @@
                             aria-labelledby="flush-headingTwo" data-bs-parent="#accordionFlushExample">
                             <div class="accordion-body">
                                 <div class="text-end mb-3">
-                                    <a href="{{ route('export.to.excel', ['reportType' => 'conteo_mensual']) }}"
+                                    <a href="{{ route('export.to.excel', ['reportType' => 'conteo_mensual', 'selectedYear' => $selectedYear]) }}"
                                         class="btn btn-outline-success">
                                         <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
                                     </a>
@@ -276,7 +276,7 @@
                             aria-labelledby="flush-headingThree" data-bs-parent="#accordionFlushExample">
                             <div class="accordion-body">
                                 <div class="text-end mb-3">
-                                    <a href="{{ route('export.to.excel', ['reportType' => 'conteo_mensual_genero']) }}"
+                                    <a href="{{ route('export.to.excel', ['reportType' => 'conteo_mensual_genero', 'selectedYear' => $selectedYear]) }}"
                                         class="btn btn-outline-success">
                                         <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
                                     </a>
@@ -380,7 +380,7 @@
                             aria-labelledby="flush-headingThree" data-bs-parent="#accordionFlushExample">
                             <div class="accordion-body">
                                 <div class="text-end mb-3">
-                                    <a href="{{ route('export.to.excel', ['reportType' => 'resumen_estadistico']) }}"
+                                    <a href="{{ route('export.to.excel', ['reportType' => 'resumen_estadistico', 'selectedYear' => $selectedYear]) }}"
                                         class="btn btn-outline-success">
                                         <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
                                     </a>
@@ -393,7 +393,6 @@
                                                 <th>Total Sistema Normativo Indígena</th>
                                                 <th>Total Sistema Partidos Políticos</th>
                                                 <th>Total Municipios</th>
-                                                <th>Total con Promoción y Difusión</th>
                                                 <th>Municipios Acreditados</th>
                                                 <th>Hombres (Acreditados)</th>
                                                 <th>Mujeres (Acreditados)</th>
@@ -413,8 +412,6 @@
                                                     <td class="text-center">
                                                         {{ $resumen->total_sistema_partidos_politicos }}</td>
                                                     <td class="text-center">{{ $resumen->total_municipios }}</td>
-                                                    <td class="text-center">{{ $resumen->total_promocion_difusion }}
-                                                    </td>
                                                     <td class="text-center">{{ $resumen->municipios_acreditados }}
                                                     </td>
                                                     <td class="text-center">{{ $resumen->hombres_acreditados }}</td>
@@ -439,8 +436,6 @@
                                                     {{ $totalesVerticales['total_sistema_partidos_politicos'] }}</td>
                                                 <td class="text-center">{{ $totalesVerticales['total_municipios'] }}
                                                 </td>
-                                                <td class="text-center">
-                                                    {{ $totalesVerticales['total_promocion_difusion'] }}</td>
                                                 <td class="text-center">
                                                     {{ $totalesVerticales['municipios_acreditados'] }}
                                                 </td>

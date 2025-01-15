@@ -250,15 +250,6 @@ class ComiteController extends Controller
         return redirect()->route('comites.index')->with('success', 'Comité actualizado correctamente');
     }
 
-    public function togglePromocion($id)
-    {
-        $tonggle = AcreditacionComite::findOrFail($id);
-        $tonggle->promocion_difusion = $tonggle->promocion_difusion == 'SI' ? 'NO' : 'SI';
-        $tonggle->save();
-
-        return redirect()->route('comites.index')->with('success', 'Comité actualizado correctamente');
-    }
-
     public function validarComite(Request $request, $id)
 {
     // Validar la entrada de la fecha

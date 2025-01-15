@@ -58,7 +58,6 @@ Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     Route::delete('/comites/eliminar-documento', [ComiteController::class, 'eliminarDocumento'])->name('comites.eliminarDocumento');
     Route::get('/comites/{id}/documentacion', [ComiteController::class, 'obtenerEstadoDocumentacion'])->name('comites.obtenerEstadoDocumentacion');
     Route::put('/comite_capacitado/{id}', [ComiteController::class, 'comitesCapacitados'])->name('comites.capacitados');
-    Route::get('comite/togglePromocion/{id}', [ComiteController::class, 'togglePromocion'])->name('comite.togglePromocion');
     Route::post('/comite/validacion/{id}', [ComiteController::class, 'validarComite'])->name('comite.validacion');
 
     //integrantes
@@ -79,7 +78,7 @@ Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     Route::get('/resumen_acreditaciones', [ReportesComiteController::class, 'index'])->name('resumen.index');
     Route::get('/detalle-municipios/{tipo}/{anio}', [ReportesComiteController::class, 'detalleMunicipios'])->name('detalle.municipios');
     Route::get('/detalle-integrantes/{anio}', [ReportesComiteController::class, 'detalleIntegrantes']);
-    Route::get('/export-to-excel/{reportType}', [ReportesComiteController::class, 'exportToExcel'])->name('export.to.excel');
+    Route::get('/export-to-excel/{reportType}/{selectedYear}', [ReportesComiteController::class, 'exportToExcel'])->name('export.to.excel');
 });
 
 //RUTAS DEL DEPARTAMENTO DE ATENCION CIUDADANA

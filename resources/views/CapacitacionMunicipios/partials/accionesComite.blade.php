@@ -43,15 +43,6 @@
             </button>
         @endif
 
-        @if (auth()->user()->can('marcar comite con promocion y difusion') && $comite->promocion_difusion == 'NO')
-            <!-- Botón de promocion y diusion -->
-            <a type="button" class="btn btn-success"
-                href="{{ route('comite.togglePromocion', $comite->id_acreditacion) }}" class="action-icon"
-                title="Promocion y Difusión">
-                <i class="ri-open-arm-line"></i>
-            </a>
-        @endif
-
         @if (auth()->user()->can('validar comite') && ($comite->estatus == 3 or $comite->estatus == 5))
             <!-- Botón para validar -->
             <a type="button" class="btn btn-success" href="javascript:void(0);"

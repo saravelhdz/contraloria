@@ -18,6 +18,7 @@
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-primary">Consultar</button>
+                    <button id="exportTableToExcel" class="btn btn-outline-success" title="Exportar a Excel"><i class="ri-file-excel-2-line"></i></button>
                 </div>
             </div>
         </form>
@@ -34,7 +35,6 @@
                                         <th>Folio</th>
                                         <th>Municipio</th>
                                         <th>Acreditación y Capacitación</th>
-                                        <th>Promoción y difusión</th>
                                         <th>Estatus</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -79,13 +79,6 @@
                                                 </p>
                                             </td>
                                             <td align="center" class="align-middle">
-                                                @if (isset($comite->promocion_difusion) && $comite->promocion_difusion == 'SI')
-                                                    <h3 style="color:green;"><i class="ri-thumb-up-fill"></i></h3>
-                                                @elseif(isset($comite->promocion_difusion) && $comite->promocion_difusion == 'NO')
-                                                    <h3 style="color:red;"><i class="ri-thumb-down-fill"></i></h3>
-                                                @endif
-                                            </td>
-                                            <td align="center" class="align-middle">
                                                 <h4>
                                                     <a href="#"
                                                         class="{{ $comite ? $comite->estatus_info['badge'] : 'badge bg-danger' }}">
@@ -109,6 +102,8 @@
     </div>
     @include('CapacitacionMunicipios.partials.modalComites')
 
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
 
     <script>
         function openModal(comiteId) {
@@ -255,6 +250,93 @@
                 }
             });
         }
+
+        document.getElementById('exportTableToExcel').addEventListener('click', async () => {
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Datos Municipios');
+
+    // Agregar encabezados a la hoja de Excel
+    worksheet.columns = [
+        { header: 'Folio', key: 'folio', width: 15 },
+        { header: 'Municipio', key: 'municipio', width: 50 },
+        { header: 'Acreditación y Capacitación', key: 'acreditacion', width: 50 },
+        { header: 'Estatus', key: 'estatus', width: 20 },
+    ];
+
+    // Usar DataTables para obtener TODOS los datos, incluyendo los ocultos
+    const dataTable = $('#state-saving-datatable').DataTable();
+    const allData = dataTable.rows({ search: 'applied' }).data().toArray();
+
+    // Agregar filas de datos al archivo Excel
+    allData.forEach((row, index) => {
+        // Depurar el valor de la celda "Municipio"
+        console.log(`Fila ${index + 1} - HTML de "Municipio":`, row[1]);
+
+        // Extraer y limpiar datos de las celdas
+        const folio = $(row[0]).text().trim(); // Celda "Folio"
+
+        // Procesar columna "Municipio"
+        let municipio = '';
+        try {
+            const municipioElement = $(row[1]);
+
+            // Extraer el nombre del municipio, que está en el <h5> dentro de la celda
+            const tituloMunicipio = municipioElement.find('h5').text().trim(); // Extrae el texto de <h5>
+            console.log(`Fila ${index + 1} - Nombre del municipio extraído:`, tituloMunicipio);
+
+            // Si no encontramos el <h5> correctamente, muestra un mensaje de error
+            if (!tituloMunicipio) {
+                console.log(`Error: No se pudo encontrar el nombre del municipio en la fila ${index + 1}`);
+            }
+
+            // Extraer los detalles dentro de los <p> (detalles adicionales)
+            const detallesMunicipio = municipioElement.find('p').map((_, p) => $(p).text().trim()).get().join(', ');
+
+            // Concatenar el nombre del municipio y los detalles
+            municipio = `${tituloMunicipio} ${detallesMunicipio ? `(${detallesMunicipio})` : ''}`;
+        } catch (error) {
+            console.error(`Error al procesar la columna Municipio en la fila ${index + 1}:`, error);
+            municipio = 'Error al extraer datos';
+        }
+
+        // Procesar columna "Acreditación y Capacitación"
+        let acreditacion = '';
+        try {
+            const acreditacionElement = $(row[2]);
+            const acreditacionTitulo = acreditacionElement.find('h5').first().text().trim();
+            const acreditacionDetalles = acreditacionElement.find('small').map((_, small) => $(small).text().trim()).get().join(', ');
+
+            acreditacion = `${acreditacionTitulo} ${acreditacionDetalles ? `(${acreditacionDetalles})` : ''}`;
+        } catch (error) {
+            console.error(`Error al procesar la columna Acreditación en la fila ${index + 1}:`, error);
+            acreditacion = 'Error al extraer datos';
+        }
+
+        // Procesar columna "Estatus"
+        const estatus = $(row[3]).text().trim(); // Celda "Estatus"
+
+        // Verificar los valores antes de agregarlos
+        console.log(`Fila ${index + 1} - Valores procesados:`, { folio, municipio, acreditacion, estatus });
+
+        // Agregar fila al archivo Excel
+        worksheet.addRow({
+            folio,
+            municipio,
+            acreditacion,
+            estatus,
+        });
+    });
+
+    // Descargar el archivo Excel
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'Municipios.xlsx';
+    link.click();
+});
+
+
     </script>
     
     

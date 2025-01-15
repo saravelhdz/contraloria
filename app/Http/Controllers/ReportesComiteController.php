@@ -14,35 +14,6 @@ use Illuminate\Support\Facades\Cache;
 
 class ReportesComiteController extends Controller
 {
-    /* public function index(Request $request)
-    {
-        $currentYear = now()->year;
-        $selectedYear = $request->input('anio', $currentYear);
-
-        $reporte = DB::table('vista_reporte_comites')->where('ejercicio', $selectedYear)->get();
-        $regiones = DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
-        $conteoMensual = DB::table('conteo_mensual')->where('ejercicio', $selectedYear)->get();
-        $conteoMensualPorGenero = DB::table('conteo_mensual_por_genero')->where('ejercicio', $selectedYear)->get();
-        $resumenPorRegion = DB::table('resumen_por_region')->where('ejercicio', $selectedYear)->get();
-
-        $reporteCompleto = $this->completarReporte($reporte, $regiones);
-        $totales = $this->calcularTotales($reporteCompleto);
-        $conteoPorMes = $this->construirConteoPorMes($conteoMensual, $regiones);
-        $conteoPorGenero = $this->construirConteoPorGenero($conteoMensualPorGenero, $regiones);
-        $resumenCompleto = $this->completarResumenPorRegion($resumenPorRegion, $regiones);
-        $totalesVerticales = $this->calcularTotalesVerticales($resumenCompleto);
-
-        return view('CapacitacionMunicipios/reportesComite', [
-            'reporte' => $reporteCompleto,
-            'totales' => $totales,
-            'conteoPorMes' => $conteoPorMes,
-            'conteoPorGenero' => $conteoPorGenero,
-            'resumenCompleto' => $resumenCompleto,
-            'totalesVerticales' => $totalesVerticales,
-            'selectedYear' => $selectedYear,
-        ]);
-    } */
-
     public function index(Request $request)
     {
         $currentYear = now()->year;
@@ -254,7 +225,6 @@ class ReportesComiteController extends Controller
                     'total_sistema_normativo_indigena' => 0,
                     'total_sistema_partidos_politicos' => 0,
                     'total_municipios' => 0,
-                    'total_promocion_difusion' => 0,
                     'municipios_acreditados' => 0,
                     'hombres_acreditados' => 0,
                     'mujeres_acreditados' => 0,
@@ -277,7 +247,6 @@ class ReportesComiteController extends Controller
             'total_sistema_normativo_indigena' => $resumenCompleto->sum('total_sistema_normativo_indigena'),
             'total_sistema_partidos_politicos' => $resumenCompleto->sum('total_sistema_partidos_politicos'),
             'total_municipios' => $resumenCompleto->sum('total_municipios'),
-            'total_promocion_difusion' => $resumenCompleto->sum('total_promocion_difusion'),
             'municipios_acreditados' => $resumenCompleto->sum('municipios_acreditados'),
             'hombres_acreditados' => $resumenCompleto->sum('hombres_acreditados'),
             'mujeres_acreditados' => $resumenCompleto->sum('mujeres_acreditados'),
@@ -289,9 +258,9 @@ class ReportesComiteController extends Controller
         ];
     }
 
-    public function exportToExcel($reportType)
+    public function exportToExcel($reportType,$selectedYear)
     {
-        $currentYear = now()->year;
+        $currentYear = $selectedYear;
         $cacheDuration = 60 * 60; // 1 hora en segundos
 
         // Obtener regiones desde cache o base de datos
@@ -348,66 +317,13 @@ class ReportesComiteController extends Controller
 
                 // Completar y calcular totales verticales
                 $resumenCompleto = $this->completarResumenPorRegion($resumenPorRegion, $regiones);
-                $totalesVerticales = $this->calcularTotalesVerticales($resumenCompleto);
-
                 // Exportar a Excel
-                return Excel::download(new ResumenEstadisticoExcelExport([
-                    'resumenCompleto' => $resumenCompleto,
-                    'totalesVerticales' => $totalesVerticales,
-                ]), 'resumen_estadistico.xlsx');
+                return Excel::download(new ResumenEstadisticoExcelExport($resumenCompleto), 'resumen_estadistico.xlsx');
+
 
             default:
                 // Manejo de errores para tipo de reporte no válido
                 return redirect()->back()->withErrors('Tipo de reporte no válido.');
         }
     }
-
-
-    /* public function exportToExcel($reportType)
-    {
-        $currentYear = now()->year;
-
-        // Obtener datos comunes
-        $regiones = DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
-
-        // Determinar datos según el tipo de reporte
-        switch ($reportType) {
-            case 'reporte_comites':
-                $reporte = DB::table('vista_reporte_comites')->where('ejercicio', $currentYear)->get();
-                $reporteCompleto = $this->completarReporte($reporte, $regiones);
-                $totales = $this->calcularTotales($reporteCompleto);
-                return Excel::download(
-                    new GeneralExcelExport([
-                        'reporte' => $reporteCompleto,
-                        'totales' => $totales,
-                    ]),
-                    'reporte_comites.xlsx',
-                );
-
-            case 'conteo_mensual':
-                $conteoMensual = DB::table('conteo_mensual')->where('ejercicio', $currentYear)->get();
-                $conteoPorMes = $this->construirConteoPorMes($conteoMensual, $regiones);
-                return Excel::download(new ConteoMensualExcelExport($conteoPorMes), 'conteo_mensual.xlsx');
-
-            case 'conteo_mensual_genero':
-                $conteoMensualPorGenero = DB::table('conteo_mensual_por_genero')->where('ejercicio', $currentYear)->get();
-                $conteoPorGenero = $this->construirConteoPorGenero($conteoMensualPorGenero, $regiones);
-                return Excel::download(new ConteoMensualGeneroExcelExport($conteoPorGenero), 'conteo_mensual_genero.xlsx');
-
-            case 'resumen_estadistico':
-                $resumenPorRegion = DB::table('resumen_por_region')->where('ejercicio', $currentYear)->get();
-                $resumenCompleto = $this->completarResumenPorRegion($resumenPorRegion, $regiones);
-                $totalesVerticales = $this->calcularTotalesVerticales($resumenCompleto);
-                return Excel::download(
-                    new ResumenEstadisticoExcelExport([
-                        'resumenCompleto' => $resumenCompleto,
-                        'totalesVerticales' => $totalesVerticales,
-                    ]),
-                    'resumen_estadistico.xlsx',
-                );
-
-            default:
-                return redirect()->back()->withErrors('Tipo de reporte no válido.');
-        }
-    } */
 }
