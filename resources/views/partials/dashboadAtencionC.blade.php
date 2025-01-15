@@ -4,7 +4,7 @@
             <div class="row align-items-center">
                 <div class="col-6">
                     <h5 class="text-muted fw-normal mt-0" title="Campaign Sent">Total Buzones</h5>
-                    <h3 class="my-2 py-1">{{ $totalbuzones }}</h3>
+                    <h3 class="my-2 py-1">{{ $totalBuzones }}</h3>
                 </div>
                 <div class="col-6">
                     <div class="text-end">

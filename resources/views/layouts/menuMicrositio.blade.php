@@ -34,10 +34,10 @@
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" target="_blank"
                                         href="{{ asset('files/REQUISITOS PARA SER INTEGRANTE DEL COMITE DE CONTRALORIA SOCIAL.pdf') }}">Requisitos
-                                        para ser Integrante del Comité de ContraloríaSocial</a></li>
+                                        para ser integrante del comité de contraloría social</a></li>
                                 <li><a class="dropdown-item" target="_blank"
                                         href="{{ asset('files/REQUISITOS PARA ACREDITAR AL COMITE DE CONTRALORIA SOCIAL  ANTE LA SHTFP.pdf') }}">Requisitos
-                                        para Acreditar al Comité de la Contraloría Social antela SHTFP</a></li>
+                                        para acreditar al comité de la contraloría social ante la SHTFP</a></li>
                             </ul>
                         </div>
                         <!-- Submenú para "Capacitaciones" -->

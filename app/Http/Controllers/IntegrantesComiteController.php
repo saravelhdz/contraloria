@@ -133,7 +133,7 @@ class IntegrantesComiteController extends Controller
                 'file' => [
                     'required',
                     'file',
-                    'max:2048', // Tamaño máximo en KB
+                    'max:102400', // Tamaño máximo en KB
                     $fileType === 'fotografia' ? 'mimes:jpg,jpeg,png' : 'mimes:pdf,jpg,jpeg,png'
                 ]
             ]);

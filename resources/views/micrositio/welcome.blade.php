@@ -17,14 +17,6 @@
                             <img class="d-block w-100 img-fluid" src="{{ asset('img/slide3.png') }}"
                                 alt="Third slide">
                         </div>
-                        <div class="carousel-item">
-                            <a href="{{ asset('files/CONVOCATORIA_CONT_SOC.pdf') }}" target="_blank">
-                                <img class="d-block img-fluid" src="{{ asset('img/slide4.jpeg') }}" alt="fourth slide">
-                        </div>
-                        <div class="carousel-item">
-                            <a href="{{ asset('files/CONVOCATORIA_PNAVS2024OK.pdf') }}" target="_blank">
-                                <img class="d-block img-fluid" src="{{ asset('img/slide5.jpg') }}" alt="fourth slide">
-                        </div>
                     </div>
                     <a class="carousel-control-prev" href="#carouselExampleInterval" role="button"
                         data-bs-slide="prev">

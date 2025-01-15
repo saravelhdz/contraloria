@@ -72,7 +72,7 @@
                                     <i class="ri-article-line text-primary font-24"></i>
                                 </span>
                             </div>
-                            <h4><a target="_blank" class="mt-3" href="{{asset('files/FORMATO DE REGISTRO DE CAPACITACION-1.pdf')}}">Registro de capacitacón</a></h4>
+                            <h4><a target="_blank" class="mt-3" href="{{asset('files/FORMATO DE REGISTRO DE CAPACITACION-1.pdf')}}">Registro de capacitación</a></h4>
                         </div>
                     </div>
                 </div>
