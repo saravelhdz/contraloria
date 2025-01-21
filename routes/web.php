@@ -79,6 +79,9 @@ Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     Route::get('/detalle-municipios/{tipo}/{anio}', [ReportesComiteController::class, 'detalleMunicipios'])->name('detalle.municipios');
     Route::get('/detalle-integrantes/{anio}', [ReportesComiteController::class, 'detalleIntegrantes']);
     Route::get('/export-to-excel/{reportType}/{selectedYear}', [ReportesComiteController::class, 'exportToExcel'])->name('export.to.excel');
+    Route::get('/exportar-acreditacion-comites/{anio}', [ReportesComiteController::class, 'exportExcelComites'])->name('export.excel.comites');
+    Route::get('/export-to-excel/integrantes/{selectedYear}/{region}', [ReportesComiteController::class, 'exportToExcelIntegrantes'])
+    ->name('export.excel.integrantes');
 });
 
 //RUTAS DEL DEPARTAMENTO DE ATENCION CIUDADANA

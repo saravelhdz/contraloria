@@ -11,7 +11,7 @@
              @include('partials.dashboadAtencionC')
          @elseif (Auth::user()->department_code == 'SPS')
              @include('partials.dashboadSeguimientoP')
-         @elseif (Auth::user()->department_code == 'UIE' or Auth::user()->department_code == 'DCS')
+         @elseif (Auth::user()->department_code == 'UIE' or Auth::user()->department_code == 'CS')
              @include('partials.dashboadDirector')
          @endif
      </div>

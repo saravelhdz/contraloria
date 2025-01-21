@@ -123,20 +123,22 @@
     // Configuración de la gráfica
     const ctx = document.getElementById('conteoMensualChart').getContext('2d');
     const conteoMensualChart = new Chart(ctx, {
-        type: 'line',
+        type: 'bar',
         data: {
             labels: labels,
             datasets: [{
-                    label: 'Total Comités',
-                    data: totalComites,
-                    borderColor: 'rgba(75, 192, 192, 1)',
-                    fill: false,
+                label: 'Total Comités',
+                data: totalComites,
+                backgroundColor: 'rgba(75, 192, 192, 0.6)', // Color de las barras
+                borderColor: 'rgba(75, 192, 192, 1)', // Color del borde
+                borderWidth: 1 // Grosor del borde
                 },
                 {
                     label: 'Total Integrantes',
-                    data: totalIntegrantes,
-                    borderColor: 'rgba(255, 99, 132, 1)',
-                    fill: false,
+                data: totalIntegrantes,
+                backgroundColor: 'rgba(255, 99, 132, 0.6)', // Color de las barras
+                borderColor: 'rgba(255, 99, 132, 1)', // Color del borde
+                borderWidth: 1 // Grosor del borde
                 }
             ]
         },

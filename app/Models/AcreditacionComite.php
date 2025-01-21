@@ -5,6 +5,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\DB;
 
 class AcreditacionComite extends Model
 {
@@ -99,7 +100,7 @@ class AcreditacionComite extends Model
     public function updateStatus()
     {
         // Verificar si ambos archivos de asamblea están presentes
-        $hasAsambleaDocs = !empty($this->archivo_acta) && !empty($this->archivo_lista);
+        $hasAsambleaDocs = !empty($this->archivo_acta) && !empty($this->archivo_lista) && !empty($this->archivo_datos_municipio);
 
         // Obtener los integrantes relacionados al comité
         $comiteIntegrantes = IntegrantesComite::where('id_acreditacion_comite_fk', $this->id_acreditacion)->get();
@@ -138,4 +139,29 @@ class AcreditacionComite extends Model
             ->whereIn('estatus', $estatusValidos)
             ->exists();
     }
+
+     // Método para obtener los integrantes según región y año
+     public static function obtenerIntegrantesPorRegionYAnio($anio, $region)
+     {
+         return DB::table('acreditacion_comites as ac') // Alias explícito para la tabla
+             ->join('catalogo_municipio as cm', 'ac.id_catalogo_municipio_fk', '=', 'cm.ID')
+             ->join('catalogo_distrito as cd', 'cm.ID_distrito', '=', 'cd.ID')
+             ->join('catalogo_region as cr', 'cd.ID_region', '=', 'cr.ID')
+             ->join('integrantes_comites as ic', 'ac.id_acreditacion', '=', 'ic.id_acreditacion_comite_fk')
+             ->where('ac.ejercicio', $anio) // Filtrar por ejercicio (año)
+             ->where('cr.Nombre', $region) // Filtrar por región
+             ->whereIn('ac.estatus', [4, 6]) // Filtrar por estatus válido
+             ->select(
+                 'cd.Nombre as distrito',
+                 'cm.Nombre as municipio',
+                 'ac.folio_comite',
+                 'ic.nombre_completo as integrante',
+                 'ic.celular as celular',
+                 'ic.sexo as sexo',
+                 'ic.lengua_indigena as lengua_indigena'
+             )
+             ->get(); // Ejecutar y obtener los resultados
+     }
+
+
 }

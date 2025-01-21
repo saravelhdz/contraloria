@@ -588,6 +588,13 @@
                         .then(data => {
                             const integrantes = data.integrantes || [];
                             let html = `
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5>Integrantes (${region} - ${anio})</h5>
+                    <a href="/export-to-excel/integrantes/${anio}/${encodeURIComponent(region)}" 
+                       class="btn btn-outline-success" target="_blank">
+                        <i class="ri-file-excel-2-line"></i> Exportar
+                    </a>
+                </div>
                     <table id="basic-datatable" class="table dt-responsive nowrap w-100">
                         <thead>
                             <tr>

@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\ComitesExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Exports\GeneralExcelExport;
 use App\Exports\ConteoMensualExcelExport;
 use App\Exports\ConteoMensualGeneroExcelExport;
 use App\Exports\ResumenEstadisticoExcelExport;
+use App\Models\CatalogoMunicipio;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Cache;
+use App\Models\AcreditacionComite;
+use App\Exports\IntegrantesExport;
 
 
 class ReportesComiteController extends Controller
@@ -19,13 +23,13 @@ class ReportesComiteController extends Controller
         $currentYear = now()->year;
         $selectedYear = $request->input('anio', $currentYear);
 
-        $cacheDuration = 60 * 60; // 1 hora en segundos
+        $cacheDuration = 60 * 60 * 24; // 24 hora en segundos
 
         $reporte = Cache::remember("vista_reporte_comites_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
             return DB::table('vista_reporte_comites')->where('ejercicio', $selectedYear)->get();
         });
 
-        $regiones = Cache::remember('catalogo_region', $cacheDuration * 24, function () {
+        $regiones = Cache::remember('catalogo_region', $cacheDuration, function () {
             return DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
         });
 
@@ -115,16 +119,7 @@ class ReportesComiteController extends Controller
             $region = $request->query('region');
 
             // Consulta con filtro de región
-            $integrantes = DB::table('acreditacion_comites as ac')
-                ->join('catalogo_municipio as cm', 'ac.id_catalogo_municipio_fk', '=', 'cm.ID')
-                ->join('catalogo_distrito as cd', 'cm.ID_distrito', '=', 'cd.ID')
-                ->join('catalogo_region as cr', 'cd.ID_region', '=', 'cr.ID')
-                ->join('integrantes_comites as ic', 'ac.id_acreditacion', '=', 'ic.id_acreditacion_comite_fk')
-                ->where('ac.ejercicio', $anio)
-                ->where('cr.Nombre', $region) // Filtrar por región
-                ->whereIn('ac.estatus', [4, 6])
-                ->select('cd.Nombre as distrito', 'cm.Nombre as municipio', 'ac.folio_comite', 'ic.nombre_completo as integrante', 'ic.celular as celular', 'ic.sexo as sexo', 'ic.lengua_indigena as lengua_indigena')
-                ->get();
+            $integrantes = AcreditacionComite::obtenerIntegrantesPorRegionYAnio($anio, $region);
 
             return response()->json(['integrantes' => $integrantes]);
         } catch (\Exception $e) {
@@ -258,13 +253,13 @@ class ReportesComiteController extends Controller
         ];
     }
 
-    public function exportToExcel($reportType,$selectedYear)
+    public function exportToExcel($reportType, $selectedYear)
     {
         $currentYear = $selectedYear;
-        $cacheDuration = 60 * 60; // 1 hora en segundos
+        $cacheDuration = 60 * 60 * 24; // 24 hora en segundo
 
         // Obtener regiones desde cache o base de datos
-        $regiones = Cache::remember('catalogo_region', $cacheDuration * 24, function () {
+        $regiones = Cache::remember('catalogo_region', $cacheDuration, function () {
             return DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
         });
 
@@ -325,5 +320,25 @@ class ReportesComiteController extends Controller
                 // Manejo de errores para tipo de reporte no válido
                 return redirect()->back()->withErrors('Tipo de reporte no válido.');
         }
+    }
+
+    public function exportExcelComites($anio = null)
+    {
+        $municipios = CatalogoMunicipio::conComitesPorEjercicio($anio)->get();
+
+        return Excel::download(new ComitesExport($municipios), 'acreditacion_comites.xlsx');
+    }
+
+    public function exportToExcelIntegrantes($selectedYear, $region)
+    {
+        if (!$selectedYear || !$region) {
+            return redirect()->back()->with('error', 'Año y región son obligatorios para exportar el reporte.');
+        }
+
+        // Exportar los datos a Excel utilizando el exportador
+        return Excel::download(
+            new IntegrantesExport($selectedYear, $region), 
+            "integrantes_{$region}_{$selectedYear}.xlsx" 
+        );
     }
 }

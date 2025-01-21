@@ -132,7 +132,7 @@ class UsuariosController extends Controller
             'email' => 'required|email|unique:users,email,' . $id,
             'role' => 'required',
             'department' => 'required',
-            'password' => 'nullable|min:6|confirmed',
+            'password' => 'nullable|min:6',
         ]);
 
         $user = User::findOrFail($id);

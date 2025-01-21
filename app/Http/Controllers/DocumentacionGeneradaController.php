@@ -96,10 +96,8 @@ Directora de Contraloría Social</strong><br><br><br><br></div>
 
         $tbl = '<br><br><div align="center">
                <font style="color:#616161;"> La Secretaría de Honestidad, Transparencia y Función Pública del
-Poder Ejecutivo del Estado de Oaxaca, con fundamento en el Título II,
-Capítulo I, Apartado séptimo de los Lineamientos para la Integración,
-Funcionamiento y Promoción de la Contraloría Social en el Estado de
-Oaxaca, expide con carácter honorífico la presente:
+Poder Ejecutivo del Estado de Oaxaca, con fundamento en el Título II, Capítulo I, Artículo Séptimo de los Lineamientos para la Promoción, 
+Integración, Acreditación y Funcionamiento de la Contraloría Social en el Estado de Oaxaca, expide con carácter honorífico la presente:
 </font><br><br><br>
 <strong><font size="30" style="color:#9D2449;">CONSTANCIA DE
 ACREDITACIÓN</font><br><br>';

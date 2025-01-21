@@ -16,7 +16,7 @@ class ComiteController extends Controller
     public function index(Request $request)
     {
         $añoActual = Carbon::now()->year;
-        $añoSeleccionado = $request->input('año', $añoActual); // Utiliza el año actual si no se proporciona un año
+        $añoSeleccionado = $request->input('año', $añoActual); 
     
         // Consultar los municipios según el año seleccionado
         $municipios = CatalogoMunicipio::conComitesPorEjercicio($añoSeleccionado)->get();
@@ -260,35 +260,15 @@ class ComiteController extends Controller
     // Obtener el comité
     $comite = AcreditacionComite::findOrFail($id);
 
-    // Obtener el folio del municipio relacionado al comité
-    $municipio = $comite->municipio; // Accedemos a través de la relación
-    $folioMunicipio = $municipio ? $municipio->Folio : null;
+    $folioMunicipio = CatalogoMunicipio::where('ID', $comite->id_catalogo_municipio_fk)->first();
+    $folioMunicipio = $folioMunicipio->Folio;
+    $numeroConsecutivo = AcreditacionComite::where('ejercicio', now()->year)
+                     ->whereNotNull('folio_comite')
+                     ->count() + 1;
 
-    // Asegurarse de que el municipio y su folio existen
-    if (is_null($folioMunicipio)) {
-        return redirect()->back()->withErrors('El municipio asociado no tiene un folio válido.');
-    }
-
-    // Buscar el último `folio_comite` del ejercicio actual
-    $ultimoFolio = AcreditacionComite::where('ejercicio', now()->year)
-                    ->whereNotNull('folio_comite')
-                    ->orderByDesc('folio_comite')
-                    ->value('folio_comite');
-
-    // Extraer el número de consecutivo del último folio, si existe
-    $nuevoConsecutivo = 1; // Valor predeterminado si no hay folios anteriores
-    if ($ultimoFolio) {
-        // Extraer los últimos tres caracteres del último folio
-        $ultimoConsecutivo = substr($ultimoFolio, -3);
-        if (is_numeric($ultimoConsecutivo)) {
-            $nuevoConsecutivo = intval($ultimoConsecutivo) + 1;
-        }
-    }
-
-    // Formatear el nuevo consecutivo a 3 dígitos
-    $numeroConsecutivoFormateado = str_pad($nuevoConsecutivo, 3, '0', STR_PAD_LEFT);
-
-    // Asignar el folio del comité si no está definido
+    $numeroConsecutivoFormateado = str_pad($numeroConsecutivo, 3, '0', STR_PAD_LEFT);
+    
+    // Asignar el folio del comité 
     if (is_null($comite->folio_comite)) {
         $comite->folio_comite = $folioMunicipio . ' ' . $numeroConsecutivoFormateado;
         $comite->fecha_validado = $request->fecha;
