@@ -142,7 +142,7 @@ function cargarRegionesDistritosYMunicipios(regionId, distritoId, municipioId) {
         const obraForm = document.getElementById('obraModalForm'); // ID dinámico
         if (obraForm) {
             obraForm.reset();
-            obraForm.action = '/obras/store';
+            obraForm.action = '/guardar_obras';
             document.getElementById('obra_id').value = '';
         } else {
             console.error("Formulario no encontrado en el modal.");
