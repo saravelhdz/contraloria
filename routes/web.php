@@ -13,6 +13,7 @@ use App\Http\Controllers\DocumentacionGeneradaController;
 use App\Http\Controllers\EntregaReportesController;
 use App\Http\Controllers\ReportesComiteController;
 use App\Http\Controllers\ObrasController;
+use App\Http\Controllers\LineaAnticorrupcionController;
 
 //RUTAS MICROSITIO
 Route::get('/', [WelcomeController::class, 'index']);
@@ -109,6 +110,9 @@ Route::group(['middleware' => ['auth', 'department.access:AC']], function () {
     Route::get('/comentario/{id}', [BuzonesController::class, 'verComentario'])->name('comentario.verComentarios');
     Route::delete('/comentario/{id}', [BuzonesController::class, 'eliminarComentario'])->name('comentario.eliminarComentario');
     Route::post('/comentario/marcar-abierto/{id}', [BuzonesController::class, 'marcarComoAbierto'])->name('comentario.marcarAbierto');
+    Route::get('/linea_anticorrupcion', [LineaAnticorrupcionController::class, 'index'])->name('linea.index');
+    Route::post('/linea_anticorrupcion', [LineaAnticorrupcionController::class, 'store'])->name('linea.store');
+    Route::get('/lista_anticorrupcion', [LineaAnticorrupcionController::class, 'show'])->name('lista.show');
 });
 
 //RUTAS DEL DEPARTAMENTO DE SEGUIMIENTO A PROGRAMAS SOCIALES

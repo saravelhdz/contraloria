@@ -65,6 +65,19 @@
                             </div>
                         </li>
                     @endif
+                    
+                    @if (in_array(Auth::user()->department_code, ['CS', 'UIE', 'AC']))
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle arrow-none" href="#" id="topnav-dashboards"
+                                role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="mdi mdi-phone-sync"></i>Linea<div class="arrow-down"></div>
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="topnav-dashboards">
+                                <a href=" {{ route('linea.store') }}" class="dropdown-item">Captura Linea Anticorrupción</a>
+                                <a href="{{ route('lista.show') }}" class="dropdown-item">Lista</a>
+                            </div>
+                        </li>
+                    @endif
 
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle arrow-none" href="#" id="topnav-dashboards"
