@@ -1,6 +1,9 @@
 <x-app-layout>
     <x-slot name="header">
         {{ __('Municipios') }}
+        <a href="{{ route('exportar.municipios') }}" class="btn btn-success">
+            Descargar Excel
+        </a>
     </x-slot>
     <div class="row">
         <div class="col-xl-12 col-lg-12">
@@ -13,6 +16,7 @@
                                     <tr>
                                         <th>Folio</th>
                                         <th>Municipio</th>
+                                        <th>Directorio</th>
                                         <th>Distrito</th>
                                         <th>Región</th>
                                         <th>Acciones</th>
@@ -23,6 +27,11 @@
                                         <tr>
                                             <td>{{ $municipio->Folio }}</td>
                                             <td>{{ $municipio->Nombre }}</td>
+                                            <td>
+                                                <strong>Nombre:</strong> {{ $municipio->nombre_presidente }} <br>
+                                                <strong>Teléfono:</strong> {{ $municipio->telefono }} <br>
+                                                <strong>Correo:</strong> {{ $municipio->correo }}
+                                            </td>
                                             <td>{{ $municipio->distrito->Nombre }}</td>
                                             <td>{{ $municipio->distrito->region->Nombre }}</td>
                                             <td>
