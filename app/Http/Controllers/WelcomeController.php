@@ -99,8 +99,9 @@ class WelcomeController extends Controller
 
     private function dashboardCM($currentYear)
     {
-        $comitesAcreditados = $this->getComitesCount($currentYear, 4);
+        $comitesAcreditadosReal = $this->getComitesCount($currentYear, 4);
         $comitesCapacitados = $this->getComitesCount($currentYear, 6);
+        $comitesAcreditados = $comitesAcreditadosReal + $comitesCapacitados;
         $ultimosmovimientos = $this->getUltimosMovimientos($currentYear);
         $totalIntegrantes = $this->getTotalIntegrantes($currentYear);
         $conteoMensual = $this->getConteoMensual($currentYear);
