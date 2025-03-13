@@ -23,7 +23,7 @@ class ReportesComiteController extends Controller
         $currentYear = now()->year;
         $selectedYear = $request->input('anio', $currentYear);
 
-        $cacheDuration = 60 * 60 * 24; // 24 hora en segundos
+        $cacheDuration = 60 * 60;  // 1 hora
 
         $reporte = Cache::remember("vista_reporte_comites_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
             return DB::table('vista_reporte_comites')->where('ejercicio', $selectedYear)->get();
@@ -256,7 +256,7 @@ class ReportesComiteController extends Controller
     public function exportToExcel($reportType, $selectedYear)
     {
         $currentYear = $selectedYear;
-        $cacheDuration = 60 * 60 * 24; // 24 hora en segundo
+        $cacheDuration = 60 * 60;  // 1 hora
 
         // Obtener regiones desde cache o base de datos
         $regiones = Cache::remember('catalogo_region', $cacheDuration, function () {
