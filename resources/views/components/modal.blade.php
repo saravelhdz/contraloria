@@ -6,7 +6,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="{{ $id }}Form" method="POST" action="{{ $formAction }}">
+                <form id="{{ $id }}Form" method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
                     @csrf
                     @if($method !== 'POST')
                         @method($method)

@@ -14,6 +14,7 @@ use App\Http\Controllers\EntregaReportesController;
 use App\Http\Controllers\ReportesComiteController;
 use App\Http\Controllers\ObrasController;
 use App\Http\Controllers\LineaAnticorrupcionController;
+use App\Http\Controllers\LocalidadController;
 
 //RUTAS MICROSITIO
 Route::get('/', [WelcomeController::class, 'index']);
@@ -42,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Rutas AJAX para cargar distritos y municipios
     Route::get('/regiones/{regionId}/distritos', [ObrasController::class, 'getDistritos'])->name('regiones.distritos');
     Route::get('/distritos/{distritoId}/municipios', [ObrasController::class, 'getMunicipios'])->name('distritos.municipios');
+    Route::get('/municipios/{municipioId}/localidades', [ObrasController::class, 'getLocalidades'])->name('municipio.localidades');
 });
 
 //RUTAS DEL DEPARTAMENTO DE CAPACITACION A MUNICIPIOS
@@ -49,6 +51,11 @@ Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     //MUNICIPIOS
     Route::get('/municipios', [MunicipioController::class, 'index'])->name('municipios.index');
     Route::put('/actualizar_municipios/{id}', [MunicipioController::class, 'update'])->name('municipios.update');
+
+    //LOCALIDADES
+    Route::get('/localidades', [LocalidadController::class, 'index'])->name('localidades.index');
+    Route::post('/localidades/{id}/update', [LocalidadController::class, 'update'])->name('localidades.update');
+    Route::delete('/localidades/{id}', [LocalidadController::class, 'destroy'])->name('localidades.destroy');
 
     //comites
     Route::get('/comites', [ComiteController::class, 'index'])->name('comites.index');
@@ -129,6 +136,7 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::delete('/_eliminar_reportes_obra/{id}', [EntregaReportesController::class, 'destroyObra'])->name('reportes_obra.destroy');
     Route::delete('/_eliminar_reportes_programas/{id}', [EntregaReportesController::class, 'destroyPrograma'])->name('reportes_programas.destroy');
     Route::post('/observaciones_relevantes', [EntregaReportesController::class, 'ObservacionesRelevantes'])->name('observaciones_relevantes.store');
+    Route::get('/validar-acreditacion-municipio/{id}', [EntregaReportesController::class, 'validarMunicipio']);
     //OBRAS
     Route::get('/obras', [ObrasController::class, 'index'])->name('obras.index');
     Route::post('/guardar_obras', [ObrasController::class, 'store'])->name('obras.store');
@@ -136,7 +144,7 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::post('/obras_actualizar/{id}', [ObrasController::class, 'update'])->name('obras.update');
     Route::delete('/eliminar_obra/{id}', [ObrasController::class, 'destroy'])->name('obras.destroy');
     Route::post('/agregar_tipo_obra', [ObrasController::class, 'agregarTipo'])->name('obras.agregarTipo');
-    Route::get('/municipios/{municipioId}/obras', [ObrasController::class, 'getObras'])->name('municipios.obras');
+    Route::get('/localidades/{localidadId}/obras', [ObrasController::class, 'getObras'])->name('localidad.obras');
     Route::get('/obras/{obraId}/gastos', [ObrasController::class, 'getGastosObra'])->name('obras.gastos');
 });
 

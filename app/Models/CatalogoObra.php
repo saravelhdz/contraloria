@@ -13,7 +13,7 @@ class CatalogoObra extends Model
     protected $primaryKey = 'id_catalogo_obras';
 
     protected $fillable = [
-        'id_municipio_fk',
+        'id_localidad_fk',
         'nombre_obra',
         'monto_obra',
         'estatus',
@@ -24,11 +24,15 @@ class CatalogoObra extends Model
         'porcentajes_recurso'
     ];
 
-    // Definir la relación con el modelo CatalogoMunicipio
-    public function municipio()
-    {
-        return $this->belongsTo(CatalogoMunicipio::class, 'id_municipio_fk', 'ID');
-    }
+    // Esto tambien se borrara 
+    // public function municipio()
+    // {
+    //     return $this->belongsTo(CatalogoMunicipio::class, 'id_municipio_fk', 'ID');
+    // }
+    public function localidad()
+{
+    return $this->belongsTo(CatalogoLocalidades::class, 'id_localidad_fk', 'id_localidad');
+}
 
     public function tipoObra()
     {

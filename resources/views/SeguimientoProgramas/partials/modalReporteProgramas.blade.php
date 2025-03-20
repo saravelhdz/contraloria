@@ -50,6 +50,12 @@
                  <option value="" selected disabled>Selecciona un municipio</option>
              </select>
          </div>
+         <div class="col-md-4 mb-3">
+            <label for="localidad" class="form-label">Localidad</label>
+            <select class="form-select" name="id_localidad" id="localidad" required disabled>
+                <option value="" selected disabled>Selecciona una localidad</option>
+            </select>
+        </div>
      </div>
 
      <!-- Selector de Programa -->

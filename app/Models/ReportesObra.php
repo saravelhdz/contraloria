@@ -27,8 +27,10 @@ class ReportesObra extends Model
         'tratamiento_observaciones',
         'id_enlace_fk',
         'id_obra_fk',
+        'id_localidad_fk',
         'created_at',
         'updated_at',
+        'archivo_reporte',
     ];
 
     protected $dates = [
@@ -46,9 +48,9 @@ class ReportesObra extends Model
         return $this->belongsTo(CatalogoObra::class, 'id_obra_fk', 'id_catalogo_obras');
     }
 
-    public function municipio()
+    public function localidad()
     {
-        return $this->belongsTo(CatalogoMunicipio::class, 'id_municipio_fk');
+        return $this->belongsTo(CatalogoLocalidades::class, 'id_localidad_fk', 'id_localidad');
     }
 
     public function enlace()

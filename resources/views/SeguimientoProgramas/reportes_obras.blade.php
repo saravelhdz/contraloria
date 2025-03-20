@@ -57,27 +57,30 @@
                                             <td>
                                                 <h5 class="my-0 text-primary" data-bs-toggle="popover"
                                                     data-bs-trigger="hover" data-bs-html="true"
-                                                    data-bs-content="<strong>Presidente municipal:</strong> {{ $reportesPorObraYAño->first()->obra->municipio->nombre_presidente }} <br> <strong>Teléfono:</strong> {{ $reportesPorObraYAño->first()->obra->municipio->telefono }} <br> <strong>Correo:</strong>{{ $reportesPorObraYAño->first()->obra->municipio->correo }}"
+                                                    data-bs-content="<strong>Presidente municipal:</strong> {{ $reportesPorObraYAño->first()->localidad->municipio->nombre_presidente }} <br> <strong>Teléfono:</strong> {{ $reportesPorObraYAño->first()->localidad->municipio->telefono }} <br> <strong>Correo:</strong>{{ $reportesPorObraYAño->first()->localidad->municipio->correo }}"
                                                     title="DATOS DEL MUNICIPIO">
-                                                    {{ $reportesPorObraYAño->first()->obra->municipio->Nombre }}
+                                                    {{ $reportesPorObraYAño->first()->localidad->localidad_nombre }}
+                                                <p class="mb-0 txt-muted">
+                                                    {{ $reportesPorObraYAño->first()->localidad->municipio->Nombre }}
+                                                </p>
                                                 </h5>
                                                 <p class="mb-0 txt-muted">
-                                                    {{ $reportesPorObraYAño->first()->obra->municipio->distrito->Nombre }}
+                                                    {{ $reportesPorObraYAño->first()->localidad->municipio->distrito->Nombre }}
                                                 </p>
                                                 <p class="mb-0 txt-muted">
-                                                    {{ $reportesPorObraYAño->first()->obra->municipio->distrito->region->Nombre }}
+                                                    {{ $reportesPorObraYAño->first()->localidad->municipio->distrito->region->Nombre }}
                                                 </p>
                                             </td>
                                             <td>
                                                 <div class="badge bg-success">
-                                                    {{ $reportesPorObraYAño->first()->obra->estatus }}</div>
+                                                    {{ $reportesPorObraYAño->first()->obra->estatus ?? 'Sin estatus'}}</div>
                                             </td>
                                             <td>
                                                 <p class="mb-0 txt-muted">
                                                     <strong>Nombre:</strong>
-                                                    {{ $reportesPorObraYAño->first()->obra->nombre_obra }}<br>
+                                                    {{ $reportesPorObraYAño->first()->obra->nombre_obra ?? 'SIN OBRAS REALIZADAS, DURANTE EL TRIMESTRE' }}<br>
                                                     <strong>Tipo:</strong>
-                                                    {{ $reportesPorObraYAño->first()->obra->tipoObra->tipo_obra }}
+                                                    {{ $reportesPorObraYAño->first()->obra->tipoObra->tipo_obra ?? 'N/A' }}
                                                 </p>
                                             </td>
                                             {{--  <td>${{ $reportesPorObraYAño->first()->obra->monto_obra }}</td> --}}
