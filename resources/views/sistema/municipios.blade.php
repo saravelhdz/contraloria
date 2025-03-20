@@ -1,10 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
-        {{ __('Municipios') }}
-        <a href="{{ route('exportar.municipios') }}" class="btn btn-success">
-            Descargar Excel
+        {{ __('Municipios  ')   }}    <a href="{{ route('exportar.municipios') }}" class="btn btn-outline-success" title="Exportar a Excel">
+            <i class="ri-file-excel-2-line"></i>
         </a>
     </x-slot>
+        
     <div class="row">
         <div class="col-xl-12 col-lg-12">
             <div class="row">
