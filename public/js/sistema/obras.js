@@ -62,7 +62,31 @@ document.getElementById('distrito').addEventListener('change', function() {
     }
 });
 
-function cargarRegionesDistritosYMunicipios(regionId, distritoId, municipioId) {
+document.getElementById('municipio').addEventListener('change', function() {
+    const municipioId = this.value;
+    const localidadSelect = document.getElementById('localidad');
+
+    localidadSelect.innerHTML = '<option value="" selected disabled>Selecciona una localidad</option>';
+    localidadSelect.disabled = true;
+
+    if (municipioId) {
+        fetch(`/municipios/${municipioId}/localidades`)
+            .then(response => response.json())
+            .then(localidades => {
+                localidadSelect.disabled = false;
+                localidades.forEach(localidad => {
+                    const option = document.createElement('option');
+                    option.value = localidad.id_localidad;
+                    option.textContent = localidad.localidad_nombre;
+                    localidadSelect.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error al cargar localidades:', error));
+    }
+});
+
+
+function cargarRegionesDistritosYMunicipios(regionId, distritoId, municipioId, localidadId) {
     document.getElementById('region').value = regionId;
     fetch(`/regiones/${regionId}/distritos`)
         .then(response => response.json())
@@ -95,9 +119,25 @@ function cargarRegionesDistritosYMunicipios(regionId, distritoId, municipioId) {
                 municipioSelect.appendChild(option);
             });
             municipioSelect.disabled = false;
+            return fetch(`/municipios/${municipioId}/localidades`);
         })
-        .catch(error => console.error('Error al cargar distritos o municipios:', error));
-}
+        .then(response => response.json())
+        .then(localidades => {
+            const localidadSelect = document.getElementById('localidad');
+            localidadSelect.innerHTML = '<option value="" selected disabled>Selecciona una localidad</option>';
+            localidades.forEach(localidad => {
+                const option = document.createElement('option');
+                option.value = localidad.id_localidad;
+                option.textContent = localidad.localidad_nombre;
+                if (localidad.id_localidad === localidadId) {
+                    option.selected = true;
+                }
+                localidadSelect.appendChild(option);
+            });
+            localidadSelect.disabled = false;
+        })
+        .catch(error => console.error('Error al cargar los datos:', error));
+    }
 
     function editObra(obraId) {
         fetch(`/ver_obras/${obraId}`)
@@ -109,14 +149,14 @@ function cargarRegionesDistritosYMunicipios(regionId, distritoId, municipioId) {
             })
             .then(data => {
                 document.getElementById('obraModalLabel').textContent = 'Editar Obra';
-
-                // Seleccionar el formulario de manera dinámica
-                const obraForm = document.getElementById('obraModalForm'); // Asegúrate de usar el ID dinámico
+                // Seleccionar el formulario dinámicamente
+                const obraForm = document.getElementById('obraModalForm');
                 if (obraForm) {
                     obraForm.action = `/obras_actualizar/${obraId}`;
                     obraForm.method = 'POST';
                     document.getElementById('obra_id').value = obraId;
-
+    
+                    // Asignar valores a los campos del formulario
                     document.getElementById('nombre_obra').value = data.nombre_obra;
                     document.getElementById('monto_obra').value = data.monto_obra;
                     document.getElementById('estatus').value = data.estatus;
@@ -125,9 +165,32 @@ function cargarRegionesDistritosYMunicipios(regionId, distritoId, municipioId) {
                     document.getElementById('tipo_obra').value = data.id_tipoObra_fk;
                     document.getElementById('recurso_obra').value = data.recurso_obra;
                     document.getElementById('porcentajes_recurso').value = data.porcentajes_recurso || '100%';
-
-                    cargarRegionesDistritosYMunicipios(data.municipio.distrito.region.ID, data.municipio.distrito.ID, data.id_municipio_fk);
+    
+                    // Verificar si la obra tiene una localidad asociada
+                    if (data.localidad) {
+                        document.getElementById('localidad').value = data.localidad.id_localidad;
+                    
+                        // Verifica si la localidad tiene municipio antes de acceder a sus propiedades
+                        if (data.localidad.municipio) {
+                            cargarRegionesDistritosYMunicipios(
+                                data.localidad.municipio.distrito?.region?.ID || '', 
+                                data.localidad.municipio.distrito?.ID || '',       
+                                data.localidad.municipio.ID,
+                                data.localidad.id_localidad,
+                            );
+                            console.log('localidad:',data )
+                        } else {
+                            console.warn("La localidad no tiene municipio asociado.");
+                        }
+                    } else {
+                        console.warn("La obra no tiene localidad asociada.");
+                        document.getElementById('id_localidad_fk').value = ''; // Resetear select
+                    }
+    
+                    // Ajustar la visibilidad del input de porcentaje de recursos
                     toggleRecursoInput(document.getElementById('recurso_obra'));
+    
+                    // Mostrar el modal
                     new bootstrap.Modal(document.getElementById('obraModal')).show();
                 } else {
                     console.error("Formulario no encontrado en el modal.");
@@ -135,9 +198,11 @@ function cargarRegionesDistritosYMunicipios(regionId, distritoId, municipioId) {
             })
             .catch(error => console.error('Error al cargar los datos de la obra:', error));
     }
+    
+    
 
     function resetModal() {
-        document.getElementById('obraModalLabel').textContent = 'Agregar Nueva Obra';
+        document.getElementById('obraModalLabel').textContent = 'Agregar Nueva Obra dos';
 
         const obraForm = document.getElementById('obraModalForm'); // ID dinámico
         if (obraForm) {

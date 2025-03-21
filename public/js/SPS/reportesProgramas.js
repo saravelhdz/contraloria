@@ -3,6 +3,7 @@ let currentReporteId = null;
 
 // Función para cargar información del reporte y mostrar en el modal `reporteModal`
 function cargarReporte(id) {
+    console.log('Que imprime id: ',id)
     currentReporteId = id;
     document.getElementById('reporteModalBody').innerHTML = '<p>Cargando...</p>';
 
@@ -15,13 +16,14 @@ function cargarReporte(id) {
             return response.json();
         })
         .then(data => {
+            console.log('que imprime data: ',data);
             const totalBeneficiarios = (data.beneficiarios_hombres || 0) + (data.beneficiarios_mujeres || 0) + (data.beneficiarios_ninos || 0) + (data.beneficiarios_ninas || 0);
 
             const modalBody = `
                 <div class="container">
                     <div class="row mb-2">
-                        <div class="col-sm-6"><strong>Municipio:</strong></div>
-                        <div class="col-sm-6">${data.municipio.Nombre}</div>
+                        <div class="col-sm-6"><strong>Localidad:</strong></div>
+                        <div class="col-sm-6">${data.localidad.localidad_nombre}</div>
                     </div>
                     <div class="row mb-2">
                         <div class="col-sm-6"><strong>Programa:</strong></div>
@@ -93,11 +95,10 @@ function cargarReporte(id) {
                     </div>
                     <div class="row mb-2">
                         <div class="col-sm-6"><strong>Archivo:</strong></div>
-                        <div class="col-sm-6">${
-                            data.archivo_reporte 
-                                ? `<a href="/storage/${data.archivo_reporte}" target="_blank">Ver archivo</a>` 
-                                : 'No disponible'
-                        }</div>
+                        <div class="col-sm-6">${data.archivo_reporte
+                    ? `<a href="/storage/${data.archivo_reporte}" target="_blank">Ver archivo</a>`
+                    : 'No disponible'
+                }</div>
                     </div>
                 </div>`;
             document.getElementById('reporteModalBody').innerHTML = modalBody;
@@ -130,19 +131,19 @@ function eliminarReporte(id) {
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                 }
             })
-            .then(response => {
-                if (response.ok) {
-                    Swal.fire('Eliminado', 'El reporte ha sido eliminado.', 'success').then(() => {
-                        location.reload();
-                    });
-                } else {
-                    Swal.fire('Error', 'No se pudo eliminar el reporte.', 'error');
-                }
-            })
-            .catch(error => {
-                console.error('Error al eliminar el reporte:', error);
-                Swal.fire('Error', 'Ocurrió un error al intentar eliminar el reporte.', 'error');
-            });
+                .then(response => {
+                    if (response.ok) {
+                        Swal.fire('Eliminado', 'El reporte ha sido eliminado.', 'success').then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire('Error', 'No se pudo eliminar el reporte.', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error al eliminar el reporte:', error);
+                    Swal.fire('Error', 'Ocurrió un error al intentar eliminar el reporte.', 'error');
+                });
         }
     });
 }
@@ -154,7 +155,7 @@ function toggleRecepcionInput(select) {
 }
 
 // Cargar distritos en función de la región seleccionada
-document.getElementById('region').addEventListener('change', function() {
+document.getElementById('region').addEventListener('change', function () {
     const regionId = this.value;
     const distritoSelect = document.getElementById('distrito');
     const municipioSelect = document.getElementById('municipio');
@@ -184,7 +185,7 @@ document.getElementById('region').addEventListener('change', function() {
 });
 
 // Cargar municipios en función del distrito seleccionado
-document.getElementById('distrito').addEventListener('change', function() {
+document.getElementById('distrito').addEventListener('change', function () {
     const distritoId = this.value;
     const municipioSelect = document.getElementById('municipio');
 
@@ -208,3 +209,53 @@ document.getElementById('distrito').addEventListener('change', function() {
             municipioSelect.innerHTML = '<option selected disabled>Error al cargar municipios</option>';
         });
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+    const municipioSelect = document.getElementById('municipio');
+    const localidadSelect = document.getElementById('localidad');
+
+    municipioSelect.addEventListener('change', function () {
+        const municipioId = this.value;
+
+        if (!municipioId) return;
+
+        // Validar si el municipio está acreditado
+        fetch(`/validar-acreditacion-municipio/${municipioId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.acreditado) {
+                    alert('El municipio no fue acreditado.');
+                    municipioSelect.value = ''; // Resetear selección
+                    localidadSelect.disabled = true;
+                    localidadSelect.innerHTML = '<option value="" selected disabled>Selecciona una localidad</option>';
+                } else {
+                    // Si está acreditado, cargar localidades
+                    cargarLocalidades(municipioId);
+                }
+            })
+            .catch(error => console.error('Error en la validación:', error));
+    });
+
+    function cargarLocalidades(municipioId) {
+        localidadSelect.disabled = true;
+        localidadSelect.innerHTML = '<option selected disabled>Cargando localidades...</option>';
+
+        fetch(`/municipios/${municipioId}/localidades`)
+            .then(response => response.json())
+            .then(data => {
+                localidadSelect.innerHTML = '<option selected disabled>Selecciona una localidad</option>';
+                data.forEach(localidad => {
+                    const option = document.createElement('option');
+                    option.value = localidad.id_localidad;
+                    option.text = localidad.localidad_nombre;
+                    localidadSelect.appendChild(option);
+                });
+                localidadSelect.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error al cargar localidades:', error);
+                localidadSelect.innerHTML = '<option selected disabled>Error al cargar localidades</option>';
+            });
+    }
+});
+

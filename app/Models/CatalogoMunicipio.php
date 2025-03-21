@@ -16,16 +16,24 @@ class CatalogoMunicipio extends Model
         return $this->belongsTo(CatalogoDistrito::class, 'ID_distrito', 'ID');
     }
 
+    // Relación correcta: Un municipio tiene muchas localidades
+    public function localidades()
+    {
+        return $this->hasMany(CatalogoLocalidades::class, 'id_municipio_fk', 'ID');
+    }
+
     // Relación de uno a muchos con los comités de acreditación
     public function comites()
     {
         return $this->hasMany(AcreditacionComite::class, 'id_catalogo_municipio_fk', 'ID');
     }
 
-    public function obras()
-    {
-        return $this->hasMany(CatalogoObra::class, 'id_municipio_fk', 'ID');
-    }
+    //esto se borrara despues a ver que pasa XD
+    
+    // public function obras()
+    // {
+    //     return $this->hasMany(CatalogoObra::class, 'id_municipio_fk', 'ID');
+    // }
 
     //Scope para obtener municipios con comités filtrados por un ejercicio especifico
     public function scopeConComitesPorEjercicio($query, $año)

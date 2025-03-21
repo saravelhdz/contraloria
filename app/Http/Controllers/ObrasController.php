@@ -8,13 +8,14 @@ use App\Models\CatalogoMunicipio;
 use App\Models\CatalogoDistrito;
 use App\Models\CatalogoRegion;
 use App\Models\ReportesObra;
+use App\Models\CatalogoLocalidades;
 use Illuminate\Http\Request;
 
 class ObrasController extends Controller
 {
     public function index()
     {
-        $obras = CatalogoObra::with(['municipio', 'municipio.distrito.region'])->get();
+        $obras = CatalogoObra::with(['localidad.municipio.distrito.region'])->get();
         $regiones = CatalogoRegion::all();
         $tiposObra = CatalogoTipoObra::all();
         return view('sistema/obras', compact('obras', 'regiones', 'tiposObra'));
@@ -32,10 +33,16 @@ class ObrasController extends Controller
         return response()->json($municipios);
     }
 
-    // Método para obtener las obras disponibles en un municipio específico (diferente de "Terminada")
-    public function getObras($municipioId)
+    public function getLocalidades($municipioId)
     {
-        $obras = CatalogoObra::where('id_municipio_fk', $municipioId)
+        $localidades = CatalogoLocalidades::where('id_municipio_fk', $municipioId)->get();
+        return response()->json($localidades);
+    }
+
+    // Método para obtener las obras disponibles en un municipio específico (diferente de "Terminada")
+    public function getObras($localidadId)
+    {
+        $obras = CatalogoObra::where('id_localidad_fk', $localidadId)
                     ->where('estatus', '!=', 'Terminada')
                     ->get(['id_catalogo_obras', 'nombre_obra', 'estatus']);
 
@@ -56,9 +63,11 @@ class ObrasController extends Controller
 
     public function store(Request $request)
     {
+
+        //dd($request);
         // Validación de los datos del formulario
         $validatedData = $request->validate([
-            'id_municipio_fk' => 'required|exists:catalogo_municipio,ID',
+            'id_localidad' => 'required|exists:catalogo_localidades,id_localidad',
             'nombre_obra' => 'required|string',
             'monto_obra' => 'required|numeric|min:0',
             'estatus' => 'nullable|string|max:12',
@@ -68,6 +77,7 @@ class ObrasController extends Controller
             'recurso_obra' => 'required|string',
             'porcentajes_recurso' => 'nullable|string|max:120'
         ]);
+        
 
         if (in_array($validatedData['recurso_obra'], ['Mezcla de recursos', 'Ramo 33 (fondo lll)', 'Otro'])) {
             $validatedData['porcentajes_recurso'] = $request->input('porcentajes_recurso');
@@ -75,8 +85,9 @@ class ObrasController extends Controller
             $validatedData['porcentajes_recurso'] = '100%';
         }
         $validatedData['nombre_obra'] = strtoupper($validatedData['nombre_obra']);
-        
-        CatalogoObra::create($validatedData);
+        $validatedData['id_localidad_fk'] = $request->input('id_localidad');
+
+                CatalogoObra::create($validatedData);
 
         return redirect()->route('obras.index')->with('success', '¡Obra creada exitosamente!');
     }
@@ -84,7 +95,7 @@ class ObrasController extends Controller
     public function update(Request $request, $id)
     {
         $validatedData = $request->validate([
-            'id_municipio_fk' => 'required|exists:catalogo_municipio,ID',
+            'id_localidad' => 'required|exists:catalogo_localidades,id_localidad',
             'nombre_obra' => 'required|string',
             'estatus' => 'nullable|string|max:12',
             'monto_obra' => ['required', 'regex:/^\d{1,13}(\.\d{1,2})?$/'],
@@ -102,6 +113,7 @@ class ObrasController extends Controller
         }
 
         $validatedData['nombre_obra'] = strtoupper($validatedData['nombre_obra']);
+        $validatedData['id_localidad_fk'] = $request->input('id_localidad');
         $obra = CatalogoObra::findOrFail($id);
         $obra->update($validatedData);
 
@@ -118,7 +130,7 @@ class ObrasController extends Controller
 
     public function show($id)
     {
-        $obra = CatalogoObra::with(['municipio', 'municipio.distrito.region'])->findOrFail($id);
+        $obra = CatalogoObra::with(['localidad.municipio.distrito.region'])->findOrFail($id);
 
         return response()->json($obra); // Asegúrate de devolver una respuesta JSON
     }

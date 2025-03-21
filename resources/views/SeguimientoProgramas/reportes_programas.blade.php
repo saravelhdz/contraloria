@@ -57,15 +57,18 @@
                                             <td>
                                                 <h5 class="my-0 text-primary" data-bs-toggle="popover"
                                                     data-bs-trigger="hover" data-bs-html="true"
-                                                    data-bs-content="<strong>Presidente municipal:</strong> {{ $reportesPorProgramaYAño->first()->municipio->nombre_presidente }} <br> <strong>Teléfono:</strong> {{ $reportesPorProgramaYAño->first()->municipio->telefono }} <br> <strong>Correo:</strong>{{ $reportesPorProgramaYAño->first()->municipio->correo }}"
+                                                    data-bs-content="<strong>Presidente municipal:</strong> {{ $reportesPorProgramaYAño->first()->localidad->municipio->nombre_presidente }} <br> <strong>Teléfono:</strong> {{ $reportesPorProgramaYAño->first()->localidad->municipio->telefono }} <br> <strong>Correo:</strong>{{ $reportesPorProgramaYAño->first()->localidad->municipio->correo }}"
                                                     title="DATOS DEL MUNICIPIO">
-                                                    {{ $reportesPorProgramaYAño->first()->municipio->Nombre }}
+                                                    {{ $reportesPorProgramaYAño->first()->localidad->localidad_nombre }}
+                                                <p class="mb-0 txt-muted">
+                                                    {{ $reportesPorProgramaYAño->first()->localidad->municipio->Nombre }}
+                                                </p>
                                                 </h5>
                                                 <p class="mb-0 txt-muted">
-                                                    {{ $reportesPorProgramaYAño->first()->municipio->distrito->Nombre }}
+                                                    {{ $reportesPorProgramaYAño->first()->localidad->municipio->distrito->Nombre }}
                                                 </p>
                                                 <p class="mb-0 txt-muted">
-                                                    {{ $reportesPorProgramaYAño->first()->municipio->distrito->region->Nombre }}
+                                                    {{ $reportesPorProgramaYAño->first()->localidad->municipio->distrito->region->Nombre }}
                                                 </p>
                                             </td>
 

@@ -13,7 +13,7 @@ class ReportesPrograma extends Model
     protected $primaryKey = 'id_reportes_programas';
 
     protected $fillable = [
-        'id_municipio_fk',
+        'id_localidad_fk',
         'id_enlace_fk',
         'id_programa_fk',
         'fecha_recibido',
@@ -43,8 +43,8 @@ class ReportesPrograma extends Model
         return $this->belongsTo(CatalogoEnte::class, 'id_programa_fk');
     }
 
-    public function municipio()
+    public function localidad()
     {
-        return $this->belongsTo(CatalogoMunicipio::class, 'id_municipio_fk');
+        return $this->belongsTo(CatalogoLocalidades::class, 'id_localidad_fk');
     }
 }

@@ -87,6 +87,7 @@
                         <div class="dropdown-menu" aria-labelledby="topnav-dashboards">
                             <a href=" {{ route('entes.index') }}" class="dropdown-item">Entes</a>
                             <a href="{{ route('municipios.index') }}" class="dropdown-item">Municipios</a>
+                            <a href="{{ route('localidades.index') }}" class="dropdown-item">Localidades</a>
                             <a href="{{ route('obras.index') }}" class="dropdown-item">Obras</a>
                         </div>
                     </li>

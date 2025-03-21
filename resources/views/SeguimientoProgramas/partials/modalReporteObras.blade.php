@@ -20,7 +20,7 @@
     </div>
 </div>
 
-<x-modal id="obraModal" title="Agregar Nueva Obra" form-action="{{ route('reporte_obras.store') }}" enctype="multipart/form-data">
+<x-modal id="obraModal" title="Agregar Nueva Obra XD" form-action="{{ route('reporte_obras.store') }}" enctype="multipart/form-data">
     @csrf
     <input type="hidden" name="obra_id" id="obra_id">
 
@@ -45,6 +45,12 @@
             <label for="municipio" class="form-label">Municipio</label>
             <select class="form-select" name="id_municipio_fk" id="municipio" required disabled>
                 <option value="" selected disabled>Selecciona un municipio</option>
+            </select>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label for="municipio" class="form-label">Localidad</label>
+            <select class="form-select" name="id_localidad_fk" id="localidad" required disabled>
+                <option value="" selected disabled>Selecciona una localidad</option>
             </select>
         </div>
     </div>
@@ -80,7 +86,7 @@
     <div class="row">
         <div class="col-md-6 mb-3">
             <label for="gastos" class="form-label">Gastos</label>
-            <input type="decimal" class="form-control" name="gastos" id="gastos" placeholder="$0.00" required>
+            <input type="decimal" class="form-control" name="gastos" id="gastos" placeholder="$0.00" >
         </div>
         <div class="col-md-6 mb-3">
             <label for="estatus" class="form-label">Estatus</label>
@@ -125,6 +131,6 @@
     <!-- Archivo de Reporte -->
     <div class="mb-3">
         <label for="archivo_reporte" class="form-label">Subir formato de reporte de obra</label>
-        <input type="file" required class="form-control" accept=".pdf" name="archivo_reporte" id="archivo_reporte">
+        <input type="file" class="form-control" accept=".pdf" name="archivo_reporte" id="archivo_reporte">
     </div>
 </x-modal>

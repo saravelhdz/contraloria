@@ -55,7 +55,7 @@
                             <table id="basic-datatable" class="table dt-responsive w-100">
                                 <thead>
                                     <tr>
-                                        <th class="municipio">Municipio</th>
+                                        <th class="municipio">Localidad</th>
                                         <th class="nombre-obra">Nombre de la Obra</th>
                                         <th class="monto">Monto</th>
                                         <th class="estatus">Estatus</th>
@@ -67,9 +67,13 @@
                                         <tr>
                                             <td class="municipio">
                                                 <h5 class="my-0 text-primary">
-                                                    {{ $obra->municipio->Nombre ?? 'Sin municipio' }}</h5>
+                                                    {{ $obra->localidad->localidad_nombre ?? 'Sin localidad' }}</h5>
                                                 <p class="mb-0 txt-muted">
-                                                    {{ $obra->municipio->distrito->region->Nombre ?? 'Sin región' }}</p>
+                                                    Municipio: {{ $obra->localidad->municipio->Nombre ?? 'Sin municipio' }}</p>
+                                                <p class="mb-0 txt-muted">
+                                                    Distrito: {{ $obra->localidad->municipio->distrito->Nombre ?? 'Sin Distrito' }}</p>
+                                                <p class="mb-0 txt-muted">
+                                                    Región: {{ $obra->localidad->municipio->distrito->region->Nombre ?? 'Sin Región'}}</p>
                                             </td>
                                             <td class="nombre-obra">{{ $obra->nombre_obra }}</td>
                                             <td class="monto">${{ $obra->monto_obra ?? '00.00' }}</td>
