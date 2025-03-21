@@ -224,7 +224,12 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(response => response.json())
             .then(data => {
                 if (!data.acreditado) {
-                    alert('El municipio no fue acreditado.');
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Municipio no se encuentra acreditado.',
+                        confirmButtonText: 'Aceptar'
+                    });
                     municipioSelect.value = ''; // Resetear selección
                     localidadSelect.disabled = true;
                     localidadSelect.innerHTML = '<option value="" selected disabled>Selecciona una localidad</option>';

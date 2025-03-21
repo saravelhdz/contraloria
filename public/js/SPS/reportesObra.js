@@ -221,7 +221,12 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(response => response.json())
             .then(data => {
                 if (!data.acreditado) {
-                    alert('El municipio no fue acreditado.');
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Municipio no se encuentra acreditado.',
+                        confirmButtonText: 'Aceptar'
+                    });
                     municipioSelect.value = ''; // Resetear selección
                     localidadSelect.disabled = true;
                     obraSelect.disabled = true;
@@ -314,29 +319,3 @@ document.getElementById('localidad').addEventListener('change', function () {
             obraSelect.innerHTML = '<option selected disabled>Error al cargar obras</option>';
         });
 });
-
-
-// document.addEventListener('DOMContentLoaded', function () {
-//     const municipioSelect = document.getElementById('municipio');
-//     const localidadSelect = document.getElementById('localidad');
-
-//     municipioSelect.addEventListener('change', function () {
-//         let municipioId = this.value;
-
-//         if (!municipioId) return;
-
-//         fetch(`/validar-acreditacion-municipio/${municipioId}`)
-//             .then(response => response.json())
-//             .then(data => {
-//                 if (!data.acreditado) {
-//                     alert('El municipio no fue acreditado.');
-//                     municipioSelect.value = ''; // Resetear selección
-//                     localidadSelect.disabled = true; // Deshabilitar localidad
-//                     localidadSelect.innerHTML = '<option value="" selected disabled>Selecciona una localidad</option>';
-//                 } else {
-//                     localidadSelect.disabled = false; // Habilitar localidad si está acreditado
-//                 }
-//             })
-//             .catch(error => console.error('Error en la validación:', error));
-//     });
-// });
