@@ -12,6 +12,7 @@
 
 
                             <!-- Región, Distrito, Municipio en una fila de tres columnas -->
+
                             <div class="row">
                                 <div class="col-md-4 mb-3">
                                     <label for="region" class="form-label">Región</label>
@@ -34,13 +35,22 @@
                                         <option value="" selected disabled>Selecciona un municipio</option>
                                     </select>
                                 </div>
-                            </div>
 
+                                <!-- Botón para consultar localidades -->
+                                <form method="GET" action="{{ route('localidades.index') }}">
+                                    <input type="hidden" name="municipioID" id="municipioInput">
+                                    <div class="text-center">
+                                        <button type="submit" id="consultar" class="btn btn-primary"
+                                            disabled>Consultar</button>
+                                    </div>
+                                </form>
+                            </div>
 
                             <table id="basic-datatable" class="table dt-responsive nowrap w-100">
                                 <thead>
                                     <tr>
                                         <th>ID</th>
+                                        <th>Municipio</th>
                                         <th>Nombre de Localidad</th>
                                         <th>Ámbito</th>
                                         <th>Acciones</th>
@@ -50,6 +60,7 @@
                                     @foreach ($localidades as $localidad)
                                         <tr>
                                             <td>{{ $localidad->id_localidad }}</td>
+                                            <td>{{ $localidad->municipio->Nombre}}</td>
                                             <td>{{ $localidad->localidad_nombre }}</td>
                                             <td>{{ $localidad->ambito }}</td>
                                             <td>
@@ -116,3 +127,16 @@
 
 
 <script src="{{ asset('js/SPS/catalogoLocalidad.js') }}"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const municipioSelect = document.getElementById("municipio");
+        const consultarButton = document.getElementById("consultar");
+        const municipioInput = document.getElementById("municipioInput");
+
+        municipioSelect.addEventListener("change", function() {
+            municipioInput.value = municipioSelect.value;
+            consultarButton.disabled = !municipioSelect.value;
+        });
+    });
+</script>

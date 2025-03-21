@@ -9,7 +9,10 @@ use App\Models\CatalogoDistrito;
 use App\Models\CatalogoRegion;
 use App\Models\ReportesObra;
 use App\Models\CatalogoLocalidades;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ReporteObrasExport;
 
 class ObrasController extends Controller
 {
@@ -147,4 +150,9 @@ class ObrasController extends Controller
 
         return redirect()->route('obras.index')->with('success', '¡Tipo de obra creada exitosamente!');
     }
+
+    public function exportObra($selectedYear)
+{
+    return Excel::download(new ReporteObrasExport($selectedYear), 'reportes_obras_' . $selectedYear . '.xlsx');
+}
 }

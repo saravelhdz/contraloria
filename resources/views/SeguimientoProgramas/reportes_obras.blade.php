@@ -24,6 +24,9 @@
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-primary">Consultar</button>
+                    <a href="{{ route('exportar.reporteObras', ['anio' => $añoSeleccionado]) }}" class="btn btn-outline-success" title="Exportar a Excel">
+                        <i class="ri-file-excel-2-line"></i>
+                    </a>
                 </div>
             </div>
         </form>

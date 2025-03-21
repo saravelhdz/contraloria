@@ -9,35 +9,16 @@ use App\Models\CatalogoRegion;
 class LocalidadController extends Controller
 {
     public function index(Request $request)
-{   
-    $regiones = CatalogoRegion::all();
-    
-    // Verifica si se están enviando filtros
-    $query = CatalogoLocalidades::with(['municipio.distrito.region']);
+        {   
+        $regiones = CatalogoRegion::all();
+        $localidades = [];
 
-    if ($request->has('region_id')) {
-        $query->whereHas('municipio.distrito.region', function ($q) use ($request) {
-            $q->where('ID', $request->region_id);
-        });
+        if ($request->has('municipioID')) {
+            $localidades = CatalogoLocalidades::where('id_municipio_fk', $request->municipioID)->get();
+        }
+
+        return view('sistema.localidad', compact('localidades', 'regiones'));
     }
-
-    if ($request->has('distrito_id')) {
-        $query->whereHas('municipio.distrito', function ($q) use ($request) {
-            $q->where('ID', $request->distrito_id);
-        });
-    }
-
-    if ($request->has('municipio_id')) {
-        $query->whereHas('municipio', function ($q) use ($request) {
-            $q->where('ID', $request->municipio_id);
-        });
-    }
-
-    // Aplicar paginación para mejorar rendimiento
-    $localidades = $query->paginate(500);
-
-    return view('sistema.localidad', compact('localidades', 'regiones'));
-}
 
     // Actualizar localidad
     public function update(Request $request, $id)

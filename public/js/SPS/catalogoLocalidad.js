@@ -3,6 +3,7 @@
         const distritoSelect = document.getElementById("distrito");
         const municipioSelect = document.getElementById("municipio");
         const tablaLocalidades = document.querySelector("#basic-datatable tbody");; // Referencia a la tabla
+        const consultarBtn = document.getElementById("consultar");
 
         // Escuchar cambios en la región
         regionSelect.addEventListener("change", function () {
@@ -42,27 +43,27 @@
                 .catch(error => console.error("Error al cargar municipios:", error));
         });
 
-        // Escuchar cambios en el municipio
-        municipioSelect.addEventListener("change", function () {
-            const municipioId = this.value;
 
-            fetch(`/municipios/${municipioId}/localidades`)
-                .then(response => response.json())
-                .then(data => {
-                    console.log(data);
-                    tablaLocalidades.innerHTML = ""; // Limpiar tabla antes de agregar nuevos datos
-                    data.forEach(localidad => {
-                        tablaLocalidades.innerHTML += `
-                            <tr>
-                                <td>${localidad.id_localidad}</td>
-                                <td>${localidad.localidad_nombre}</td>
-                                <td>${localidad.ambito}</td>
-                                <td></td>
-                            </tr>
-                        `;
-                    });
-                })
-                .catch(error => console.error("Error al cargar localidades:", error));
-        });
-        
+        // Habilitar el botón cuando se seleccione un municipio
+    municipioSelect.addEventListener("change", function() {
+        consultarBtn.disabled = !this.value;
     });
+
+    // Realizar la consulta al presionar el botón
+    consultarBtn.addEventListener("click", function() {
+        const municipioID = municipioSelect.value;
+        
+        if (!municipioID) return;
+
+        fetch(`/getLocalidades/${municipioID}`)
+            .then(response => response.json())
+            .then(data => {
+                localidadSelect.innerHTML = '<option value="" selected disabled>Selecciona una localidad</option>';
+                data.forEach(localidad => {
+                    localidadSelect.innerHTML += `<option value="${localidad.ID}">${localidad.Nombre}</option>`;
+                });
+                localidadSelect.disabled = false;
+            })
+            .catch(error => console.error("Error al obtener localidades:", error));
+    });
+});
