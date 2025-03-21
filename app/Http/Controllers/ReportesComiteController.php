@@ -33,9 +33,10 @@ class ReportesComiteController extends Controller
             return DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
         });
 
-        $conteoMensual = Cache::remember("conteo_mensual_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
+       /*  $conteoMensual = Cache::remember("conteo_mensual_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
             return DB::table('conteo_mensual')->where('ejercicio', $selectedYear)->get();
-        });
+        }); */
+        $conteoMensual = DB::table('conteo_mensual')->where('ejercicio', $selectedYear)->get();
 
         $conteoMensualPorGenero = Cache::remember("conteo_mensual_por_genero_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
             return DB::table('conteo_mensual_por_genero')->where('ejercicio', $selectedYear)->get();
@@ -175,7 +176,7 @@ class ReportesComiteController extends Controller
                 return [$region => array_fill(1, 12, ['total_comites' => 0, 'total_integrantes' => 0])];
             })
             ->toArray();
-
+            
         foreach ($conteoMensual as $dato) {
             $region = $dato->region;
             $mes = $dato->mes;
@@ -254,73 +255,62 @@ class ReportesComiteController extends Controller
     }
 
     public function exportToExcel($reportType, $selectedYear)
-    {
-        $currentYear = $selectedYear;
-        $cacheDuration = 60 * 60;  // 1 hora
+{
+    $currentYear = $selectedYear;
 
-        // Obtener regiones desde cache o base de datos
-        $regiones = Cache::remember('catalogo_region', $cacheDuration, function () {
-            return DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
-        });
+    // Obtener regiones directamente desde la base de datos
+    $regiones = DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
 
-        switch ($reportType) {
-            case 'reporte_comites':
-                // Cachear los datos de vista_reporte_comites
-                $reporte = Cache::remember("vista_reporte_comites_{$currentYear}", $cacheDuration, function () use ($currentYear) {
-                    return DB::table('vista_reporte_comites')->where('ejercicio', $currentYear)->get();
-                });
+    switch ($reportType) {
+        case 'reporte_comites':
+            // Obtener los datos de vista_reporte_comites
+            $reporte = DB::table('vista_reporte_comites')->where('ejercicio', $currentYear)->get();
 
-                // Completar y procesar datos
-                $reporteCompleto = $this->completarReporte($reporte, $regiones);
-                $totales = $this->calcularTotales($reporteCompleto);
+            // Completar y procesar datos
+            $reporteCompleto = $this->completarReporte($reporte, $regiones);
+            $totales = $this->calcularTotales($reporteCompleto);
 
-                // Exportar a Excel
-                return Excel::download(new GeneralExcelExport([
-                    'reporte' => $reporteCompleto,
-                    'totales' => $totales,
-                ]), 'reporte_comites.xlsx');
+            // Exportar a Excel
+            return Excel::download(new GeneralExcelExport([
+                'reporte' => $reporteCompleto,
+                'totales' => $totales,
+            ]), 'reporte_comites.xlsx');
 
-            case 'conteo_mensual':
-                // Cachear los datos de conteo_mensual
-                $conteoMensual = Cache::remember("conteo_mensual_{$currentYear}", $cacheDuration, function () use ($currentYear) {
-                    return DB::table('conteo_mensual')->where('ejercicio', $currentYear)->get();
-                });
+        case 'conteo_mensual':
+            // Obtener los datos de conteo_mensual
+            $conteoMensual = DB::table('conteo_mensual')->where('ejercicio', $currentYear)->get();
 
-                // Construir conteo por mes
-                $conteoPorMes = $this->construirConteoPorMes($conteoMensual, $regiones);
+            // Construir conteo por mes
+            $conteoPorMes = $this->construirConteoPorMes($conteoMensual, $regiones);
 
-                // Exportar a Excel
-                return Excel::download(new ConteoMensualExcelExport($conteoPorMes), 'conteo_mensual.xlsx');
+            // Exportar a Excel
+            return Excel::download(new ConteoMensualExcelExport($conteoPorMes), 'conteo_mensual.xlsx');
 
-            case 'conteo_mensual_genero':
-                // Cachear los datos de conteo_mensual_por_genero
-                $conteoMensualPorGenero = Cache::remember("conteo_mensual_por_genero_{$currentYear}", $cacheDuration, function () use ($currentYear) {
-                    return DB::table('conteo_mensual_por_genero')->where('ejercicio', $currentYear)->get();
-                });
+        case 'conteo_mensual_genero':
+            // Obtener los datos de conteo_mensual_por_genero
+            $conteoMensualPorGenero = DB::table('conteo_mensual_por_genero')->where('ejercicio', $currentYear)->get();
 
-                // Construir conteo por género
-                $conteoPorGenero = $this->construirConteoPorGenero($conteoMensualPorGenero, $regiones);
+            // Construir conteo por género
+            $conteoPorGenero = $this->construirConteoPorGenero($conteoMensualPorGenero, $regiones);
 
-                // Exportar a Excel
-                return Excel::download(new ConteoMensualGeneroExcelExport($conteoPorGenero), 'conteo_mensual_genero.xlsx');
+            // Exportar a Excel
+            return Excel::download(new ConteoMensualGeneroExcelExport($conteoPorGenero), 'conteo_mensual_genero.xlsx');
 
-            case 'resumen_estadistico':
-                // Cachear los datos de resumen_por_region
-                $resumenPorRegion = Cache::remember("resumen_por_region_{$currentYear}", $cacheDuration, function () use ($currentYear) {
-                    return DB::table('resumen_por_region')->where('ejercicio', $currentYear)->get();
-                });
+        case 'resumen_estadistico':
+            // Obtener los datos de resumen_por_region
+            $resumenPorRegion = DB::table('resumen_por_region')->where('ejercicio', $currentYear)->get();
 
-                // Completar y calcular totales verticales
-                $resumenCompleto = $this->completarResumenPorRegion($resumenPorRegion, $regiones);
-                // Exportar a Excel
-                return Excel::download(new ResumenEstadisticoExcelExport($resumenCompleto), 'resumen_estadistico.xlsx');
+            // Completar y calcular totales verticales
+            $resumenCompleto = $this->completarResumenPorRegion($resumenPorRegion, $regiones);
+            
+            // Exportar a Excel
+            return Excel::download(new ResumenEstadisticoExcelExport($resumenCompleto), 'resumen_estadistico.xlsx');
 
-
-            default:
-                // Manejo de errores para tipo de reporte no válido
-                return redirect()->back()->withErrors('Tipo de reporte no válido.');
-        }
+        default:
+            // Manejo de errores para tipo de reporte no válido
+            return redirect()->back()->withErrors('Tipo de reporte no válido.');
     }
+}
 
     public function exportExcelComites($anio = null)
     {
