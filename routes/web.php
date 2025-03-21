@@ -21,6 +21,7 @@ Route::get('/', [WelcomeController::class, 'index']);
 Route::view('contraloria', '/micrositio/contraloriasocial')->name('contraloriasocial');
 Route::view('formatos', '/micrositio/formatos')->name('formatos');
 Route::view('presupuesto2023', '/micrositio/presupuesto2023')->name('presupuesto2023');
+Route::view('presupuesto2024', '/micrositio/presupuesto2024')->name('presupuesto2024');
 Route::view('buzones', '/micrositio/buzones')->name('buzones');
 Route::get('/buzon_publico/{id}', [BuzonesController::class, 'buzonPublico'])->name('buzonPublico');
 Route::post('/buzon_publico', [BuzonesController::class, 'ComentarioBuzonPublico'])->name('buzon.publico');
@@ -28,6 +29,10 @@ Route::post('/buzon_publico', [BuzonesController::class, 'ComentarioBuzonPublico
 //RUTAS GENERALES DEL SISTEMA
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [WelcomeController::class, 'dashboard'])->name('dashboard');
+
+    //INTEGRANTES DE COMITES (accede CM y SPS)
+    Route::get('/registrar_integrantes/{id}', [IntegrantesComiteController::class, 'index'])->name('integrantes.index');
+    Route::get('/municipios', [MunicipioController::class, 'index'])->name('municipios.index');
 
     //LOG
     Route::get('log-viewer', [LogViewerController::class, 'index'])->name('log-viewer');
@@ -49,13 +54,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 //RUTAS DEL DEPARTAMENTO DE CAPACITACION A MUNICIPIOS
 Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     //MUNICIPIOS
-    Route::get('/municipios', [MunicipioController::class, 'index'])->name('municipios.index');
     Route::put('/actualizar_municipios/{id}', [MunicipioController::class, 'update'])->name('municipios.update');
-
-    //LOCALIDADES
-    Route::get('/localidades', [LocalidadController::class, 'index'])->name('localidades.index');
-    Route::post('/localidades/{id}/update', [LocalidadController::class, 'update'])->name('localidades.update');
-    Route::delete('/localidades/{id}', [LocalidadController::class, 'destroy'])->name('localidades.destroy');
 
     //comites
     Route::get('/comites', [ComiteController::class, 'index'])->name('comites.index');
@@ -69,7 +68,7 @@ Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     Route::post('/comite/validacion/{id}', [ComiteController::class, 'validarComite'])->name('comite.validacion');
 
     //integrantes
-    Route::get('/registrar_integrantes/{id}', [IntegrantesComiteController::class, 'index'])->name('integrantes.index');
+   // Route::get('/registrar_integrantes/{id}', [IntegrantesComiteController::class, 'index'])->name('integrantes.index');
     Route::post('/guardar_integrante', [IntegrantesComiteController::class, 'store'])->name('integrantes.store');
     Route::put('/integrantes/{id}', [IntegrantesComiteController::class, 'update'])->name('integrantes.update');
     Route::delete('/eliminar_integrantes/{id}', [IntegrantesComiteController::class, 'destroy'])->name('integrantes.destroy');
@@ -125,6 +124,12 @@ Route::group(['middleware' => ['auth', 'department.access:AC']], function () {
 
 //RUTAS DEL DEPARTAMENTO DE SEGUIMIENTO A PROGRAMAS SOCIALES
 Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
+    //LOCALIDADES
+    Route::get('/localidades', [LocalidadController::class, 'index'])->name('localidades.index');
+    Route::post('/localidades/{id}/update', [LocalidadController::class, 'update'])->name('localidades.update');
+    Route::delete('/localidades/{id}', [LocalidadController::class, 'destroy'])->name('localidades.destroy');
+
+    //PROGRAMAS SOCIALES
     Route::get('/reportes_obra', [EntregaReportesController::class, 'indexObra'])->name('entregaReportes.indexObra');
     Route::post('/reporte_obras', [EntregaReportesController::class, 'store'])->name('reporte_obras.store');
     Route::get('/reportes/{id}', [EntregaReportesController::class, 'obtenerReporte'])->name('reportes.obtener');

@@ -85,10 +85,21 @@
                                         buzones de atención ciudadana</a></li>
                             </ul>
                         </div>
+                    </div>
+                </li>
 
-                        <!-- Opción normal sin submenú -->
+                <li class="nav-item dropdown mx-lg-1">
+                    <a class="nav-link dropdown-toggle arrow-none" href="#" role="button"
+                        data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <strong>Presupuesto Ciudadano</strong>
+                        <div class="arrow-down"></div>
+                    </a>
+                    <div class="dropdown-menu">
                         <a class="dropdown-item" href="{{ route('presupuesto2023') }}">
-                            Presupuesto Ciudadano
+                            2023
+                        </a>
+                        <a class="dropdown-item" href="{{ route('presupuesto2024') }}">
+                            2024
                         </a>
                     </div>
                 </li>

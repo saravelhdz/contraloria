@@ -3,8 +3,11 @@
         <div class="card-body">
             <div class="row align-items-center">
                 <div class="col-12">
-                    <h5 class="text-muted fw-normal mt-0" title="Booked Revenue">Municipios acreditados</h5>
-                    <h3 class="my-2 py-1">{{ $comitesAcreditados }}</h3>
+                    <h5 class="text-muted fw-normal mt-0" title="Booked Revenue">Municipios capacitados</h5>
+                    <h3 class="my-2 py-1 text-primary" data-bs-toggle="modal" data-bs-target="#ModalCapacitados"
+                        style="cursor: pointer;">
+                        {{ $numCapacitados }}
+                    </h3>
                 </div>
                 <div class="col-6">
                     <div class="text-end">
@@ -148,76 +151,44 @@
 
 
 <div class="row">
-   {{--  <div class="col-xl-4 col-lg-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h4 class="header-title">Enlaces</h4>
-            </div>
-
-            <div class="card-body pt-0">
-                <div class="table-responsive">
-                    <table class="table table-striped table-sm table-nowrap table-centered mb-0">
-                        <thead>
-                            <tr class="text-center">
-                                <th rowspan="2">Enlace</th>
-                                <th colspan="2">1° Trim</th>
-                                <th colspan="2">2° Trim</th>
-                                <th colspan="2">3° Trim</th>
-                                <th colspan="2">4° Trim</th>
-                                <th rowspan="2"></th> <!-- Columna final vacía -->
-                            </tr>
-                            <tr class="text-center">
-                                <!-- Subencabezados para cada trimestre -->
-                                <th>Obra</th>
-                                <th>Prog</th>
-                                <th>Obra</th>
-                                <th>Prog</th>
-                                <th>Obra</th>
-                                <th>Prog</th>
-                                <th>Obra</th>
-                                <th>Prog</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($reportes as $reporte)
-                <tr>
-                    <td>{{ $reporte->enlace }}</td>
-                    <td>{{ $reporte->obras_1er_trim }}</td>
-                    <td>{{ $reporte->programas_1er_trim }}</td>
-                    <td>{{ $reporte->obras_2do_trim }}</td>
-                    <td>{{ $reporte->programas_2do_trim }}</td>
-                    <td>{{ $reporte->obras_3er_trim }}</td>
-                    <td>{{ $reporte->programas_3er_trim }}</td>
-                    <td>{{ $reporte->obras_4to_trim }}</td>
-                    <td>{{ $reporte->programas_4to_trim }}</td>
-                    
-                    
-                    
-                    
-                </tr>
-            @endforeach
-                        </tbody>
-                    </table>
-                </div> <!-- end table-responsive-->
-            </div> <!-- end card-body-->
-        </div> <!-- end card-->
-    </div> --}}
-    <!-- end col-->
-
     <div class="col-xl-12 col-lg-6">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h4 class="header-title">Avance</h4>
             </div>
             <canvas id="avanceGeneralChart"></canvas>
-            
+
         </div>
         <!-- end card-->
     </div>
-    <!-- end col -->  
-    
-    
+    <!-- end col -->
 </div>
+
+<!-- Modal para ver la información del comentario -->
+<x-modal id="ModalCapacitados" title="Municipios capacitados"  method="none">
+    <div class="table-responsive">
+        <table id="datatable-buttons" class="table table-striped dt-responsive w-100">
+            <thead class="text-center table-dark">
+                <tr>
+                    <th>Folio comite</th>
+                    <th>Municipio</th>
+                    <th>Integrantes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($comitesCapacitados as $comite)
+                    <tr>
+                        <td>{{ $comite->folio_comite }}</td>
+                        <td>{{ $comite->municipio->Nombre }} </td>
+                        <td class="text-center"> <a type="button" class="btn btn-secondary" title="Integrantes Comite"
+                            href="{{ route('integrantes.index', $comite->id_acreditacion) }}">
+                            <i class="ri-team-fill"></i>
+                        </a></td>
+                    </tr>
+                @endforeach
+        </table>
+    </div>
+</x-modal>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
@@ -268,5 +239,3 @@
         }
     });
 </script>
-
-

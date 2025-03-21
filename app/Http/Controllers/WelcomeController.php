@@ -153,8 +153,12 @@ class WelcomeController extends Controller
 
     private function dashboardSPS($currentYear)
     {
-        $comitesAcreditados = Cache::remember("comites_acreditados_{$currentYear}", 3600, function () use ($currentYear) {
-            return $this->getComitesCount($currentYear, self::STATUS_ACCREDITED);
+        $numCapacitados = Cache::remember("num_capacitados_{$currentYear}", 3600, function () use ($currentYear) {
+            return $this->getComitesCount($currentYear, 6);
+        });
+
+        $comitesCapacitados = Cache::remember("comites_capacitados_{$currentYear}", 3600, function () use ($currentYear) {
+            return $this->getMunicipiosCapacitados($currentYear);
         });
 
         $totalReportes = Cache::remember("total_reportes_{$currentYear}", 3600, function () use ($currentYear) {
@@ -181,7 +185,7 @@ class WelcomeController extends Controller
             return $this->calculateTrimestralAdvance($municipiosAcreditados, count($municipiosAcreditados));
         });
 
-        return view('dashboard', compact('comitesAcreditados', 'totalReportes', 'tabla', 'avance', 'totalObra', 'totalProgramas'));
+        return view('dashboard', compact('comitesCapacitados','numCapacitados', 'totalReportes', 'tabla', 'avance', 'totalObra', 'totalProgramas'));
     }
 
     private function calculateTrimestralAdvance($municipiosAcreditados, $totalMunicipiosAcreditados)
@@ -226,9 +230,9 @@ class WelcomeController extends Controller
         return AcreditacionComite::whereIn('estatus', self::STATUS_ACCREDITED)->where('ejercicio', $currentYear)->orderBy('updated_at', 'desc')->limit(6)->get();
     }
 
-    private function getComitesPromocion($currentYear)
+    private function getMunicipiosCapacitados($currentYear)
     {
-        return AcreditacionComite::where('promocion_difusion', 'SI')->where('ejercicio', $currentYear)->count();
+        return AcreditacionComite::with('municipio')->where('estatus', 6)->where('ejercicio', $currentYear)->get();
     }
 
     private function getConteoMensual($currentYear)
