@@ -202,7 +202,7 @@ function cargarRegionesDistritosYMunicipios(regionId, distritoId, municipioId, l
     
 
     function resetModal() {
-        document.getElementById('obraModalLabel').textContent = 'Agregar Nueva Obra dos';
+        document.getElementById('obraModalLabel').textContent = 'Agregar Nueva Obra';
 
         const obraForm = document.getElementById('obraModalForm'); // ID dinámico
         if (obraForm) {

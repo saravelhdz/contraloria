@@ -32,7 +32,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     //INTEGRANTES DE COMITES (accede CM y SPS)
     Route::get('/registrar_integrantes/{id}', [IntegrantesComiteController::class, 'index'])->name('integrantes.index');
-    Route::get('/municipios', [MunicipioController::class, 'index'])->name('municipios.index');
 
     //LOG
     Route::get('log-viewer', [LogViewerController::class, 'index'])->name('log-viewer');
@@ -54,6 +53,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 //RUTAS DEL DEPARTAMENTO DE CAPACITACION A MUNICIPIOS
 Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     //MUNICIPIOS
+    Route::get('/municipios', [MunicipioController::class, 'index'])->name('municipios.index');
     Route::put('/actualizar_municipios/{id}', [MunicipioController::class, 'update'])->name('municipios.update');
 
     //comites

@@ -165,13 +165,16 @@
 </div>
 
 <!-- Modal para ver la información del comentario -->
-<x-modal id="ModalCapacitados" title="Municipios capacitados"  method="none">
+<x-modal id="ModalCapacitados" title="Municipios capacitados" size="xl"  method="none">
     <div class="table-responsive">
         <table id="datatable-buttons" class="table table-striped dt-responsive w-100">
             <thead class="text-center table-dark">
                 <tr>
                     <th>Folio comite</th>
                     <th>Municipio</th>
+                    <th>Nombre del presidente</th>
+                    <th>Telefono</th>
+                    <th>Correo</th>
                     <th>Integrantes</th>
                 </tr>
             </thead>
@@ -180,6 +183,9 @@
                     <tr>
                         <td>{{ $comite->folio_comite }}</td>
                         <td>{{ $comite->municipio->Nombre }} </td>
+                        <td>{{ $comite->municipio->nombre_presidente }} </td>
+                        <td>{{ $comite->municipio->telefono }} </td>
+                        <td>{{ $comite->municipio->correo }} </td>
                         <td class="text-center"> <a type="button" class="btn btn-secondary" title="Integrantes Comite"
                             href="{{ route('integrantes.index', $comite->id_acreditacion) }}">
                             <i class="ri-team-fill"></i>

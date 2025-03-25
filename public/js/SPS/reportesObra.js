@@ -210,21 +210,28 @@ document.addEventListener('DOMContentLoaded', function () {
     const municipioSelect = document.getElementById('municipio');
     const localidadSelect = document.getElementById('localidad');
     const obraSelect = document.getElementById('obra');
+    const anioSelect = document.getElementById('año');
+
+    // Escuchar cambios en el select del año
+    anioSelect.addEventListener('change', function () {
+        const anioSeleccionado = this.value;
+    });
 
     municipioSelect.addEventListener('change', function () {
         const municipioId = this.value;
+        const anioSeleccionado = anioSelect.value;
 
         if (!municipioId) return;
 
         // Validar si el municipio está acreditado
-        fetch(`/validar-acreditacion-municipio/${municipioId}`)
+        fetch(`/validar-acreditacion-municipio/${municipioId}?anio=${anioSeleccionado}`)
             .then(response => response.json())
             .then(data => {
                 if (!data.acreditado) {
                     Swal.fire({
                         icon: 'error',
                         title: 'Error',
-                        text: 'Municipio no se encuentra acreditado.',
+                        text: 'El municipio no se encuentra capacitado.',
                         confirmButtonText: 'Aceptar'
                     });
                     municipioSelect.value = ''; // Resetear selección

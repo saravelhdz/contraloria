@@ -9,10 +9,7 @@
                 <div class="col-sm-12">
                     <div class="card widget-flat">
                         <div class="card-body">
-
-
                             <!-- Región, Distrito, Municipio en una fila de tres columnas -->
-
                             <div class="row">
                                 <div class="col-md-4 mb-3">
                                     <label for="region" class="form-label">Región</label>
@@ -35,20 +32,15 @@
                                         <option value="" selected disabled>Selecciona un municipio</option>
                                     </select>
                                 </div>
-
-                                <!-- Botón para consultar localidades -->
-                                <form method="GET" action="{{ route('localidades.index') }}">
-                                    <input type="hidden" name="municipioID" id="municipioInput">
-                                    <div class="text-center">
-                                        <button type="submit" id="consultar" class="btn btn-primary"
-                                            disabled>Consultar</button>
-                                    </div>
-                                </form>
                             </div>
+                            
+                            <form id="autoSubmitForm" method="GET" action="{{ route('localidades.index') }}">
+                                <input type="hidden" name="municipioID" id="municipioInput">
+                            </form>
 
                             <table id="basic-datatable" class="table dt-responsive nowrap w-100">
                                 <thead>
-                                    <tr>
+                                    <tr align="center">
                                         <th>ID</th>
                                         <th>Municipio</th>
                                         <th>Nombre de Localidad</th>
@@ -60,60 +52,50 @@
                                     @foreach ($localidades as $localidad)
                                         <tr>
                                             <td>{{ $localidad->id_localidad }}</td>
-                                            <td>{{ $localidad->municipio->Nombre}}</td>
+                                            <td>{{ $localidad->municipio->Nombre }}</td>
                                             <td>{{ $localidad->localidad_nombre }}</td>
-                                            <td>{{ $localidad->ambito }}</td>
-                                            <td>
+                                            <td align="center">
+                                                <span class="badge bg-info">
+                                                    @switch($localidad->ambito)
+                                                        @case('U')
+                                                            <span class="badge bg-info">URBANO</span>
+                                                        @break
 
+                                                        @case('R')
+                                                            <span class="badge bg-info">RURAL</span>
+                                                        @break
+
+                                                        @default
+                                                            <span class="badge bg-info">{{ $localidad->ambito }}</span>
+                                                    @endswitch
+                                                </span>
+                                            </td>
+
+                                            <td align="center">
                                                 <!-- Botón para Editar -->
-                                                <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
-                                                    data-bs-target="#editModal{{ $localidad->id_localidad }}">Editar</button>
-
+                                                @can('editar localidad')
+                                                <button type="button" class="btn btn-primary btn-sm edit-button"
+                                                    data-bs-toggle="modal" data-bs-target="#editModal"
+                                                    data-id="{{ $localidad->id_localidad }}"
+                                                    data-nombre="{{ $localidad->localidad_nombre }}"
+                                                    data-action="{{ route('localidades.update', $localidad->id_localidad) }}">
+                                                    <i class="ri-edit-2-fill" title="Editar"></i>
+                                                </button>
+                                                @endcan
                                                 <!-- Botón para Eliminar -->
+                                                @can('eliminar localidad')
                                                 <form
                                                     action="{{ route('localidades.destroy', $localidad->id_localidad) }}"
                                                     method="POST" style="display:inline;">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-danger btn-sm"
-                                                        onclick="return confirm('¿Seguro que deseas eliminar esta localidad?')">Eliminar</button>
+                                                        onclick="return confirm('¿Seguro que deseas eliminar esta localidad?')"
+                                                        title="Eliminar"><i class="ri-delete-bin-fill"></i></button>
                                                 </form>
+                                                @endcan
                                             </td>
                                         </tr>
-                                        <!-- Modal para Editar Localidad -->
-                                        <div class="modal fade" id="editModal{{ $localidad->id_localidad }}"
-                                            tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
-                                            <div class="modal-dialog">
-                                                <div class="modal-content">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title">Editar Localidad</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                            aria-label="Cerrar"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <form
-                                                            action="{{ route('localidades.update', $localidad->id_localidad) }}"
-                                                            method="POST">
-                                                            @csrf
-                                                            <div class="mb-3">
-                                                                <label for="localidad_nombre" class="form-label">Nombre
-                                                                    de la Localidad</label>
-                                                                <input type="text" class="form-control"
-                                                                    name="localidad_nombre"
-                                                                    value="{{ $localidad->localidad_nombre }}"
-                                                                    required>
-                                                            </div>
-                                                            <div class="modal-footer">
-                                                                <button type="submit" class="btn btn-success">Guardar
-                                                                    cambios</button>
-                                                                <button type="button" class="btn btn-secondary"
-                                                                    data-bs-dismiss="modal">Cerrar</button>
-                                                            </div>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
                                     @endforeach
                                 </tbody>
                             </table>
@@ -123,20 +105,15 @@
             </div>
         </div>
     </div>
+    <!-- Modal para Editar Localidad -->
+    <x-modal id="editModal" title="Editar Localidad" size="lg" form-action="">
+        <div class="mb-3">
+            <label for="localidad_nombre" class="form-label">Nombre de la Localidad</label>
+            <input type="text" class="form-control" name="localidad_nombre" id="localidad_nombre" required>
+        </div>
+    </x-modal>
+    <!-- fIN Modal para Editar Localidad -->
 </x-app-layout>
 
 
 <script src="{{ asset('js/SPS/catalogoLocalidad.js') }}"></script>
-
-<script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const municipioSelect = document.getElementById("municipio");
-        const consultarButton = document.getElementById("consultar");
-        const municipioInput = document.getElementById("municipioInput");
-
-        municipioSelect.addEventListener("change", function() {
-            municipioInput.value = municipioSelect.value;
-            consultarButton.disabled = !municipioSelect.value;
-        });
-    });
-</script>

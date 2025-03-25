@@ -20,25 +20,25 @@ use Illuminate\Support\Facades\File;
 class EntregaReportesController extends Controller
 {
     public function indexObra(Request $request)
-{
-    $añoActual = Carbon::now()->year;
-    $añoSeleccionado = $request->input('año', $añoActual); 
+    {
+        $añoActual = Carbon::now()->year;
+        $añoSeleccionado = $request->input('año', $añoActual);
 
-    $regiones = CatalogoRegion::all();
-    $tiposObra = CatalogoTipoObra::all();
+        $regiones = CatalogoRegion::all();
+        $tiposObra = CatalogoTipoObra::all();
 
-    // Consultar los reportes de obras según el año seleccionado
-    $reportes = ReportesObra::with(['obra.localidad.municipio.distrito.region', 'obra.tipoObra', 'enlace'])
-        ->whereYear('fecha_recibido', $añoSeleccionado)
-        ->orderBy('trimestre')
-        ->get()
-        ->groupBy(function ($reporte) {
-            return $reporte->id_obra_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
-        });
+        // Consultar los reportes de obras según el año seleccionado
+        $reportes = ReportesObra::with(['obra.localidad.municipio.distrito.region', 'obra.tipoObra', 'enlace'])
+            ->whereYear('fecha_recibido', $añoSeleccionado)
+            ->orderBy('trimestre')
+            ->get()
+            ->groupBy(function ($reporte) {
+                return $reporte->id_obra_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
+            });
         //dd($reportes);
 
-    return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'reportes', 'añoSeleccionado'));
-}
+        return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'reportes', 'añoSeleccionado'));
+    }
 
 
     public function store(Request $request)
@@ -62,7 +62,7 @@ class EntregaReportesController extends Controller
         if ($validatedData['obra'] === "null") {
             $validatedData['obra'] = null;
         }
-        
+
         // Si obra tiene un valor, obtener la obra y sus gastos acumulados
         if (!empty($validatedData['obra'])) {
             $obra = CatalogoObra::findOrFail($validatedData['obra']);
@@ -76,7 +76,7 @@ class EntregaReportesController extends Controller
                     ->withErrors(['gastos' => 'El monto de gastos no puede superar el monto total de la obra disponible.'])
                     ->withInput();
             }
-        } 
+        }
 
         // Obtener el año de `fecha_recibido`
         $anioRecibido = Carbon::parse($validatedData['fecha_recibido'])->year;
@@ -91,18 +91,18 @@ class EntregaReportesController extends Controller
         if (!is_null($validatedData['obra'])) {
             $query->where('id_obra_fk', $validatedData['obra']);
         } else {
-        // Si la obra es nula, buscar por id_localidad_fk
-        $query->where('id_localidad_fk', $validatedData['id_localidad_fk']);
-    }
+            // Si la obra es nula, buscar por id_localidad_fk
+            $query->where('id_localidad_fk', $validatedData['id_localidad_fk']);
+        }
 
-    $reporteExistente = $query->exists();
+        $reporteExistente = $query->exists();
 
-    if ($reporteExistente) {
-        return redirect()
-            ->back()
-            ->withErrors(['trimestre' => 'Ya existe un reporte para este trimestre en el año seleccionado.'])
-            ->withInput();
-    }
+        if ($reporteExistente) {
+            return redirect()
+                ->back()
+                ->withErrors(['trimestre' => 'Ya existe un reporte para este trimestre en el año seleccionado.'])
+                ->withInput();
+        }
 
 
         // Crear el nuevo reporte de obra
@@ -151,37 +151,37 @@ class EntregaReportesController extends Controller
 
     public function ObservacionesRelevantes(Request $request)
     {
-    // Validar la solicitud
-    $request->validate([
-        'observaciones_relevantes' => 'required|string|max:255',
-    ]);
+        // Validar la solicitud
+        $request->validate([
+            'observaciones_relevantes' => 'required|string|max:255',
+        ]);
 
-    // Leer el archivo de configuración
-    $path = config_path('observaciones.php');
-    $config = include $path;
+        // Leer el archivo de configuración
+        $path = config_path('observaciones.php');
+        $config = include $path;
 
-    // Agregar la nueva observación
-    $newObservacion = $request->input('observaciones_relevantes');
-    $config['observaciones_relevantes'][] = $newObservacion;
+        // Agregar la nueva observación
+        $newObservacion = $request->input('observaciones_relevantes');
+        $config['observaciones_relevantes'][] = $newObservacion;
 
-    // Guardar el archivo de configuración actualizado
-    $content = "<?php\n\nreturn " . var_export($config, true) . ";\n";
-    File::put($path, $content);
+        // Guardar el archivo de configuración actualizado
+        $content = "<?php\n\nreturn " . var_export($config, true) . ";\n";
+        File::put($path, $content);
 
-    return redirect()->back()->with('success', 'Observación agregada exitosamente.');
+        return redirect()->back()->with('success', 'Observación agregada exitosamente.');
     }
 
     public function indexProgramas(Request $request)
     {
-    $añoActual = Carbon::now()->year;
-    $añoSeleccionado = $request->input('año', $añoActual); // Usar año actual si no se proporciona un año
+        $añoActual = Carbon::now()->year;
+        $añoSeleccionado = $request->input('año', $añoActual); // Usar año actual si no se proporciona un año
 
-    $programas = CatalogoEnte::where('tipo', '=', '3')->get();
-    $regiones = CatalogoRegion::all();
-    $observaciones = Config::get('observaciones.observaciones_relevantes');
+        $programas = CatalogoEnte::where('tipo', '=', '3')->get();
+        $regiones = CatalogoRegion::all();
+        $observaciones = Config::get('observaciones.observaciones_relevantes');
 
-    // Consultar reportes de programas según el año seleccionado
-   /*  $reportes = ReportesPrograma::with(['programa', 'enlace'])
+        // Consultar reportes de programas según el año seleccionado
+        /*  $reportes = ReportesPrograma::with(['programa', 'enlace'])
         ->whereYear('fecha_recibido', $añoSeleccionado)
         ->orderBy('trimestre')
         ->get()
@@ -195,9 +195,9 @@ class EntregaReportesController extends Controller
             ->groupBy(function ($reporte) {
                 return $reporte->id_programa_fk . '-' . $reporte->id_localidad_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
             });
-            //dd($reportes);
+        //dd($reportes);
 
-    return view('SeguimientoProgramas.reportes_programas', compact('regiones', 'programas', 'reportes', 'añoSeleccionado','observaciones'));
+        return view('SeguimientoProgramas.reportes_programas', compact('regiones', 'programas', 'reportes', 'añoSeleccionado', 'observaciones'));
     }
 
     /**
@@ -238,10 +238,10 @@ class EntregaReportesController extends Controller
 
         // Verificar si ya existe un reporte con el mismo trimestre y año para este programa
         $reporteExistente = ReportesPrograma::where('id_programa_fk', $validatedData['id_programa_fk'])
-        ->where('id_localidad_fk', $validatedData['id_localidad'])
-        ->where('trimestre', $validatedData['trimestre'])
-        ->whereYear('fecha_recibido', $anioRecibido)
-        ->exists();
+            ->where('id_localidad_fk', $validatedData['id_localidad'])
+            ->where('trimestre', $validatedData['trimestre'])
+            ->whereYear('fecha_recibido', $anioRecibido)
+            ->exists();
 
 
 
@@ -390,16 +390,16 @@ class EntregaReportesController extends Controller
     {
         try {
             $reporte = ReportesObra::findOrFail($id); // Buscar el reporte por ID
-            
+
             // Verificar si el reporte tiene un archivo asociado
             if ($reporte->archivo_reporte) {
                 // Eliminar el archivo del almacenamiento, asumiendo que está en 'public'
                 Storage::delete('public/' . $reporte->archivo_reporte);
             }
-    
+
             // Eliminar el reporte de la base de datos
             $reporte->delete();
-    
+
             return response()->json(['message' => 'Reporte y archivo eliminados correctamente'], 200);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Error al eliminar el reporte'], 500);
@@ -410,25 +410,26 @@ class EntregaReportesController extends Controller
     {
         try {
             $reporte = ReportesPrograma::findOrFail($id); // Buscar el reporte por ID
-            
+
             // Verificar si el reporte tiene un archivo asociado
             if ($reporte->archivo_reporte) {
                 // Eliminar el archivo del almacenamiento, asumiendo que está en 'public'
                 Storage::delete('public/' . $reporte->archivo_reporte);
             }
-    
+
             // Eliminar el reporte de la base de datos
             $reporte->delete();
-    
+
             return response()->json(['message' => 'Reporte y archivo eliminados correctamente'], 200);
         } catch (\Exception $e) {
             return response()->json(['message' => 'Error al eliminar el reporte'], 500);
         }
     }
-    
-    public function validarMunicipio($id)
+
+    public function validarMunicipio($id, Request $request)
     {
-        $anio = date('Y'); // Obtiene el año actual automáticamente
+        // Obtener el año desde la petición o usar el año actual si no se envía
+        $anio = $request->query('anio', date('Y'));
 
         // Buscar si el municipio está acreditado en el año actual
         $acreditado = AcreditacionComite::where('id_catalogo_municipio_fk', $id)
