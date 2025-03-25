@@ -326,3 +326,14 @@ document.getElementById('localidad').addEventListener('change', function () {
             obraSelect.innerHTML = '<option selected disabled>Error al cargar obras</option>';
         });
 });
+
+document.getElementById('obra').addEventListener('change', function () {
+    const gastosInput = document.getElementById('gastos');
+
+    if (this.value === "null") { // "null" porque en el código original pusiste `sinObraOption.value = null;`
+        gastosInput.disabled = true;
+        gastosInput.value = ""; // Opcional: limpiar el campo cuando se deshabilita
+    } else {
+        gastosInput.disabled = false;
+    }
+});
