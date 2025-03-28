@@ -43,11 +43,12 @@ class EntregaReportesController extends Controller
 
     public function store(Request $request)
     {
+        
 
         // Validación de los datos de entrada
         $validatedData = $request->validate([
             'obra' => 'nullable',
-            'id_localidad_fk' => 'required',
+            'id_localidad_fk' => 'nullable',
             'fecha_recibido' => 'required|date',
             'trimestre' => 'required|in:1,2,3,4',
             'gastos' => 'nullable|numeric',
@@ -58,18 +59,20 @@ class EntregaReportesController extends Controller
             'tratamiento_observaciones' => 'nullable|string|max:160',
             'archivo_reporte' => 'file|max:10240|mimes:pdf',
         ]);
-        //dd($validatedData);
+
         if ($validatedData['obra'] === "null") {
             $validatedData['obra'] = null;
         }
+        
 
-        // Si obra tiene un valor, obtener la obra y sus gastos acumulados
+        //Si obra tiene un valor, obtener la obra y sus gastos acumulados
         if (!empty($validatedData['obra'])) {
             $obra = CatalogoObra::findOrFail($validatedData['obra']);
             $gastosAcumulados = ReportesObra::where('id_obra_fk', $validatedData['obra'])->sum('gastos');
             $montoRestante = $obra->monto_obra - $gastosAcumulados;
+            //dd('hola');
 
-            // Validar que los gastos ingresados no excedan el monto restante
+            //Validar que los gastos ingresados no excedan el monto restante
             if (!empty($validatedData['gastos']) && $validatedData['gastos'] > $montoRestante) {
                 return redirect()
                     ->back()
@@ -77,6 +80,7 @@ class EntregaReportesController extends Controller
                     ->withInput();
             }
         }
+        //dd($request);
 
         // Obtener el año de `fecha_recibido`
         $anioRecibido = Carbon::parse($validatedData['fecha_recibido'])->year;
@@ -117,8 +121,13 @@ class EntregaReportesController extends Controller
         $reporte->detalles_recepcion = $validatedData['detalles_recepcion'] ?? null;
         $reporte->observaciones_relevantes = $validatedData['observaciones_relevantes'] ?? null;
         $reporte->tratamiento_observaciones = $validatedData['tratamiento_observaciones'] ?? null;
-        $reporte->id_obra_fk = $validatedData['obra'];
-        $reporte->id_localidad_fk = $validatedData['id_localidad_fk'];
+        // Si la obra no es nula, buscar por id_obra_fk
+        if (!is_null($validatedData['obra'])) {
+            $reporte->id_obra_fk = $validatedData['obra'] ?? null;
+        } else {
+            // Si la obra es nula, buscar por id_localidad_fk
+            $reporte->id_localidad_fk = $validatedData['id_localidad_fk'] ?? null;
+        }
         $reporte->id_enlace_fk = auth()->id();
 
         // Guardar el archivo si se ha cargado uno

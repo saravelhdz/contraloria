@@ -58,7 +58,7 @@
                                     @foreach ($reportes as $grupo => $reportesPorObraYAño)
                                         <tr>
                                             <td>
-                                                <h5 class="my-0 text-primary" data-bs-toggle="popover"
+                                                {{-- <h5 class="my-0 text-primary" data-bs-toggle="popover"
                                                     data-bs-trigger="hover" data-bs-html="true"
                                                     data-bs-content="<strong>Presidente municipal:</strong> {{ $reportesPorObraYAño->first()->localidad->municipio->nombre_presidente }} <br> <strong>Teléfono:</strong> {{ $reportesPorObraYAño->first()->localidad->municipio->telefono }} <br> <strong>Correo:</strong>{{ $reportesPorObraYAño->first()->localidad->municipio->correo }}"
                                                     title="DATOS DEL MUNICIPIO">
@@ -72,7 +72,7 @@
                                                 </p>
                                                 <p class="mb-0 txt-muted">
                                                     {{ $reportesPorObraYAño->first()->localidad->municipio->distrito->region->Nombre }}
-                                                </p>
+                                                </p> --}}
                                             </td>
                                             <td>
                                                 <div class="badge bg-success">

@@ -20,7 +20,7 @@
     </div>
 </div>
 
-<x-modal id="obraModal" title="Agregar Nueva Obra" form-action="{{ route('reporte_obras.store') }}" enctype="multipart/form-data">
+<x-modal id="obraModal" title="Agregar Nuevo Reporte de Obra" form-action="{{ route('reporte_obras.store') }}" enctype="multipart/form-data">
     @csrf
     <input type="hidden" name="obra_id" id="obra_id">
 
