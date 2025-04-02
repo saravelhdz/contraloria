@@ -21,4 +21,9 @@ class CatalogoLocalidades extends Model
         return $this->hasMany(CatalogoObra::class, 'id_localidad_fk', 'ID');
     }
 
+    public function reportes()
+    {
+        return $this->hasMany(ReportesObra::class, 'id_localidad_fk');
+    }
+
 }

@@ -11,7 +11,6 @@ use App\Exports\ConteoMensualGeneroExcelExport;
 use App\Exports\ResumenEstadisticoExcelExport;
 use App\Models\CatalogoMunicipio;
 use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Cache;
 use App\Models\AcreditacionComite;
 use App\Exports\IntegrantesExport;
 
@@ -23,28 +22,17 @@ class ReportesComiteController extends Controller
         $currentYear = now()->year;
         $selectedYear = $request->input('anio', $currentYear);
 
-        $cacheDuration = 60 * 60;  // 1 hora
 
-        $reporte = Cache::remember("vista_reporte_comites_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
-            return DB::table('vista_reporte_comites')->where('ejercicio', $selectedYear)->get();
-        });
+        $reporte = DB::table('vista_reporte_comites')->where('ejercicio', $selectedYear)->get();
 
-        $regiones = Cache::remember('catalogo_region', $cacheDuration, function () {
-            return DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
-        });
 
-       /*  $conteoMensual = Cache::remember("conteo_mensual_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
-            return DB::table('conteo_mensual')->where('ejercicio', $selectedYear)->get();
-        }); */
+        $regiones = DB::table('catalogo_region')->select('Nombre as region')->pluck('region')->toArray();
+
         $conteoMensual = DB::table('conteo_mensual')->where('ejercicio', $selectedYear)->get();
 
-        $conteoMensualPorGenero = Cache::remember("conteo_mensual_por_genero_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
-            return DB::table('conteo_mensual_por_genero')->where('ejercicio', $selectedYear)->get();
-        });
+        $conteoMensualPorGenero = DB::table('conteo_mensual_por_genero')->where('ejercicio', $selectedYear)->get();
 
-        $resumenPorRegion = Cache::remember("resumen_por_region_{$selectedYear}", $cacheDuration, function () use ($selectedYear) {
-            return DB::table('resumen_por_region')->where('ejercicio', $selectedYear)->get();
-        });
+        $resumenPorRegion = DB::table('resumen_por_region')->where('ejercicio', $selectedYear)->get();
 
         $reporteCompleto = $this->completarReporte($reporte, $regiones);
         $totales = $this->calcularTotales($reporteCompleto);

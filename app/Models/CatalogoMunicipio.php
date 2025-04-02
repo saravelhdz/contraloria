@@ -28,6 +28,11 @@ class CatalogoMunicipio extends Model
         return $this->hasMany(AcreditacionComite::class, 'id_catalogo_municipio_fk', 'ID');
     }
 
+    public function reportes()
+    {
+        return $this->hasManyThrough(ReportesObra::class, CatalogoLocalidades::class, 'id_municipio_fk', 'id_localidad_fk', 'ID', 'id_localidad');
+    }
+
     //esto se borrara despues a ver que pasa XD
     
     // public function obras()

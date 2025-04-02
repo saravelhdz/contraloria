@@ -28,14 +28,14 @@ class EntregaReportesController extends Controller
         $tiposObra = CatalogoTipoObra::all();
 
         // Consultar los reportes de obras según el año seleccionado
-        $reportes = ReportesObra::with(['localidad.municipio.distrito.region', 'obra.tipoObra', 'enlace'])
+         $reportes = ReportesObra::with(['localidad.municipio.distrito.region', 'obra.tipoObra', 'enlace'])
             ->whereYear('fecha_recibido', $añoSeleccionado)
             ->orderBy('trimestre')
             ->get()
-            ->groupBy(function ($reporte) {
+             ->groupBy(function ($reporte) {
                 return $reporte->id_localidad_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
-            });
-        //dd($reportes);
+            }) ;
+         
 
         return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'reportes', 'añoSeleccionado'));
     }

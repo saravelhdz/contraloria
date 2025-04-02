@@ -56,62 +56,67 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($reportes as $grupo => $reportesPorObraYAño)
-                                        <tr>
-                                            <td>
-                                                {{-- <h5 class="my-0 text-primary" data-bs-toggle="popover"
-                                                    data-bs-trigger="hover" data-bs-html="true"
-                                                    data-bs-content="<strong>Presidente municipal:</strong> {{ $reportesPorObraYAño->first()->localidad->municipio->nombre_presidente }} <br> <strong>Teléfono:</strong> {{ $reportesPorObraYAño->first()->localidad->municipio->telefono }} <br> <strong>Correo:</strong>{{ $reportesPorObraYAño->first()->localidad->municipio->correo }}"
-                                                    title="DATOS DEL MUNICIPIO">
-                                                    {{ $reportesPorObraYAño->first()->localidad->localidad_nombre }}
-                                                <p class="mb-0 txt-muted">
-                                                    {{ $reportesPorObraYAño->first()->localidad->municipio->Nombre }}
-                                                </p>
-                                                </h5>
-                                                <p class="mb-0 txt-muted">
-                                                    {{ $reportesPorObraYAño->first()->localidad->municipio->distrito->Nombre }}
-                                                </p>
-                                                <p class="mb-0 txt-muted">
-                                                    {{ $reportesPorObraYAño->first()->localidad->municipio->distrito->region->Nombre }}
-                                                </p> --}}
-                                            </td>
-                                            <td>
-                                                <div class="badge bg-success">
-                                                    {{ $reportesPorObraYAño->first()->obra->estatus ?? 'Sin estatus'}}</div>
-                                            </td>
-                                            <td>
-                                                <p class="mb-0 txt-muted">
-                                                    <strong>Nombre:</strong>
-                                                    {{ $reportesPorObraYAño->first()->obra->nombre_obra ?? 'SIN OBRAS REALIZADAS, DURANTE EL TRIMESTRE' }}<br>
-                                                    <strong>Tipo:</strong>
-                                                    {{ $reportesPorObraYAño->first()->obra->tipoObra->tipo_obra ?? 'N/A' }}
-                                                </p>
-                                            </td>
-                                            {{--  <td>${{ $reportesPorObraYAño->first()->obra->monto_obra }}</td> --}}
-                                            <td>{{ $reportesPorObraYAño->first()->enlace->name }}</td>
-                                            <td>
-                                                <div class="btn-group mb-2">
-                                                    @foreach ($reportesPorObraYAño as $reporte)
+                                        @foreach ($reportesPorObraYAño as $reporte)
+                                            <tr>
+                                                <td>
+                                                    {{-- Mostrar información de la localidad --}}
+{{--                                                     <h5 class="my-0 text-primary" data-bs-toggle="popover"
+                                                        data-bs-trigger="hover" data-bs-html="true"
+                                                        data-bs-content="<strong>Presidente municipal:</strong> {{ $reporte->localidad->municipio->nombre_presidente }} <br> <strong>Teléfono:</strong> {{ $reporte->localidad->municipio->telefono }} <br> <strong>Correo:</strong>{{ $reporte->localidad->municipio->correo }}"
+                                                        title="DATOS DEL MUNICIPIO">
+                                                        {{ $reporte->localidad->localidad_nombre }}
+                                                    <p class="mb-0 txt-muted">
+                                                        {{ $reporte->localidad->municipio->Nombre }}
+                                                    </p>
+                                                    </h5>
+                                                    <p class="mb-0 txt-muted">
+                                                        {{ $reporte->localidad->municipio->distrito->Nombre }}
+                                                    </p>
+                                                    <p class="mb-0 txt-muted">
+                                                        {{ $reporte->localidad->municipio->distrito->region->Nombre }}
+                                                    </p> --}}
+                                                </td>
+                                                <td>
+                                                    <div class="badge bg-success">
+                                                        {{ $reporte->obra->estatus ?? 'Sin estatus' }}
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <p class="mb-0 txt-muted">
+                                                        <strong>Nombre:</strong>
+                                                        {{ $reporte->obra->nombre_obra ?? 'SIN OBRAS REALIZADAS, DURANTE EL TRIMESTRE' }}<br>
+                                                        <strong>Tipo:</strong>
+                                                        {{ $reporte->obra->tipoObra->tipo_obra ?? 'N/A' }}
+                                                    </p>
+                                                </td>
+                                                <td>{{ $reporte->enlace->name }}</td>
+                                                <td>
+                                                    <div class="btn-group mb-2">
                                                         <a type="button" class="btn btn-light"
                                                             href="javascript:void(0);"
                                                             onclick="cargarReporte({{ $reporte->id_reportes_obra }})">
                                                             {{ $reporte->trimestre }}
                                                         </a>
-                                                    @endforeach
-                                                </div>
-                                            </td>
-                                            <td class="text-center fw-bold">
-                                                {{ count($reportesPorObraYAño) * 25 }}%
-                                                <div class="progress progress-sm">
-                                                    <div class="progress-bar" role="progressbar"
-                                                        aria-valuenow="{{ count($reportesPorObraYAño) * 25 }}"
-                                                        aria-valuemin="0" aria-valuemax="100"
-                                                        style="width: {{ count($reportesPorObraYAño) * 25 }}%;">
                                                     </div>
-                                                </div>
-                                            </td>
-                                        </tr>
+                                                </td>
+                                                <td class="text-center fw-bold">
+                                                    {{-- Progreso basado en la cantidad de reportes para la localidad --}}
+                                                    {{ count($reportesPorObraYAño) * 25 }}%
+                                                    <div class="progress progress-sm">
+                                                        <div class="progress-bar" role="progressbar"
+                                                            aria-valuenow="{{ count($reportesPorObraYAño) * 25 }}"
+                                                            aria-valuemin="0" aria-valuemax="100"
+                                                            style="width: {{ count($reportesPorObraYAño) * 25 }}%;">
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
                                     @endforeach
                                 </tbody>
+                                
+                                
+                                
                             </table>
                         </div>
                     </div>
