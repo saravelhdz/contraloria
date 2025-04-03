@@ -46,6 +46,11 @@
                         </div>
                         <h4 class="mt-3">ACREDITACIÓN</h4>
                         <a target="_blank" class="text-center"
+                            href="{{ asset('files/COMITES DE CONTRALORIA SOCIAL 2025.pdf') }}">
+                            <span class="text-muted mt-2 mb-0">COMITÉS DE CONTRALORÍA SOCIAL 2025</span>
+                        </a>
+                        <br>
+                        <a target="_blank" class="text-center"
                             href="{{ asset('files/COMITES DE CONTRALORIA SOCIAL 2024.pdf') }}">
                             <span class="text-muted mt-2 mb-0">COMITÉS DE CONTRALORÍA SOCIAL 2024</span>
                         </a>
@@ -138,6 +143,11 @@
                                 alt="">
                         </div>
                         <h4 class="mt-3">TALLERES</h4>
+                        <a target="_blank" class="text-center"
+                            href="{{ asset('files/TALLERES IMPARTIDOS 2025.pdf') }}">
+                            <span class="text-muted mt-2 mb-0">TALLERES IMPARTIDOS 2025</span>
+                        </a>
+                        <br>
                         <a target="_blank" class="text-center"
                             href="{{ asset('files/TALLERES IMPARTIDOS 2024.pdf') }}">
                             <span class="text-muted mt-2 mb-0">TALLERES IMPARTIDOS 2024</span>
