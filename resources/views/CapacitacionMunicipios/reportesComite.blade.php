@@ -161,7 +161,7 @@
                                 data-bs-target="#flush-collapseTwo" aria-expanded="false"
                                 aria-controls="flush-collapseTwo">
                                 <strong>
-                                    <h4><span class="text-primary">Resumen de Comités y Contralores</span></h4>
+                                    <h4><span class="text-primary">Resumen de Comités y Contralores por Mes</span></h4>
                                 </strong>
                             </button>
                         </h2>
@@ -268,7 +268,7 @@
                                 data-bs-target="#flush-collapseThree" aria-expanded="false"
                                 aria-controls="flush-collapseThree">
                                 <strong>
-                                    <h4><span class="text-primary">Resumen de Contralores por Genero</span></h4>
+                                    <h4><span class="text-primary">Resumen de Contralores Hombres y Mujeres por Mes</span></h4>
                                 </strong>
                             </button>
                         </h2>
@@ -372,7 +372,7 @@
                                 data-bs-target="#flush-collapseFour" aria-expanded="false"
                                 aria-controls="flush-collapseFour">
                                 <strong>
-                                    <h4><span class="text-primary">Resumen Estadistico</span></h4>
+                                    <h4><span class="text-primary">Resumen Estadistico Acreditados y Capacitados</span></h4>
                                 </strong>
                             </button>
                         </h2>
