@@ -24,11 +24,6 @@ class CatalogoObra extends Model
         'porcentajes_recurso'
     ];
 
-    // Esto tambien se borrara 
-    // public function municipio()
-    // {
-    //     return $this->belongsTo(CatalogoMunicipio::class, 'id_municipio_fk', 'ID');
-    // }
     public function localidad()
 {
     return $this->belongsTo(CatalogoLocalidades::class, 'id_localidad_fk', 'id_localidad');
