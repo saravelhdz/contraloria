@@ -172,10 +172,12 @@
                 <tr>
                     <th>Folio comite</th>
                     <th>Municipio</th>
+                    @role(['Director', 'Jefe de Departamento'])
                     <th>Nombre del presidente</th>
                     <th>Telefono</th>
                     <th>Correo</th>
                     <th>Integrantes</th>
+                    @endrole
                 </tr>
             </thead>
             <tbody>
@@ -183,6 +185,7 @@
                     <tr>
                         <td>{{ $comite->folio_comite }}</td>
                         <td>{{ $comite->municipio->Nombre }} </td>
+                        @role(['Director', 'Jefe de Departamento'])
                         <td>{{ $comite->municipio->nombre_presidente }} </td>
                         <td>{{ $comite->municipio->telefono }} </td>
                         <td>{{ $comite->municipio->correo }} </td>
@@ -190,6 +193,7 @@
                             href="{{ route('integrantes.index', $comite->id_acreditacion) }}">
                             <i class="ri-team-fill"></i>
                         </a></td>
+                        @endrole
                     </tr>
                 @endforeach
         </table>

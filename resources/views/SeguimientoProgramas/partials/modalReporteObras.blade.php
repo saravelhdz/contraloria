@@ -121,7 +121,11 @@
     <!-- Observaciones y Tratamiento de Observaciones -->
     <div class="mb-3">
         <label for="observaciones_relevantes" class="form-label">Observaciones Relevantes</label>
-        <textarea class="form-control" name="observaciones_relevantes" id="observaciones_relevantes" rows="3"></textarea>
+        <select class="form-select" name="observaciones_relevantes" id="observaciones_relevantes" required>
+            @foreach ($observaciones as $key => $value)
+                <option value="{{ $value }}">{{ $value }}</option>
+            @endforeach
+        </select>
     </div>
     <div class="mb-3">
         <label for="tratamiento_observaciones" class="form-label">Tratamiento de Observaciones</label>
@@ -134,3 +138,12 @@
         <input type="file" class="form-control" accept=".pdf" name="archivo_reporte" id="archivo_reporte">
     </div>
 </x-modal>
+
+ <!-- Modal para agregar observaciones relevantes -->
+ <x-modal id="observacionesModal" title="Agregar Observaciones Relevantes"
+     form-action="{{ route('observaciones_relevantes.store') }}" enctype="multipart/form-data">
+     @csrf
+     <label for="observaciones_relevantes" class="form-label">Observaciones Relevantes</label>
+               <input type="text" class="form-control" name="observaciones_relevantes" id="observaciones_relevantes">
+               <br>
+ </x-modal>
