@@ -43,14 +43,24 @@ class ReportesObra extends Model
         return $this->belongsTo(User::class, 'id_enlace_fk', 'id');
     }
 
-    public function obra()
+    /* public function obra()
     {
         return $this->belongsTo(CatalogoObra::class, 'id_obra_fk', 'id_catalogo_obras');
+    } */
+
+    public function obra()
+    {
+        return $this->belongsTo(CatalogoObra::class, 'id_obra_fk');
     }
+
+    /* public function localidad()
+    {
+        return $this->belongsTo(CatalogoLocalidades::class, 'id_localidad_fk', 'id_localidad');
+    } */
 
     public function localidad()
     {
-        return $this->belongsTo(CatalogoLocalidades::class, 'id_localidad_fk', 'id_localidad');
+        return $this->belongsTo(CatalogoLocalidades::class, 'id_localidad_fk');
     }
 
     public function enlace()

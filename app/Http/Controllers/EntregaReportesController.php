@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AcreditacionComite;
 use App\Models\CatalogoEnte;
+use App\Models\CatalogoLocalidades;
 use App\Models\CatalogoObra;
 use App\Models\CatalogoRegion;
 use App\Models\CatalogoTipoObra;
@@ -27,24 +28,46 @@ class EntregaReportesController extends Controller
         $regiones = CatalogoRegion::all();
         $tiposObra = CatalogoTipoObra::all();
 
-        // Consultar los reportes de obras según el año seleccionado
-         $reportes = ReportesObra::with(['localidad.municipio.distrito.region', 'obra.tipoObra', 'enlace'])
-            ->whereYear('fecha_recibido', $añoSeleccionado)
-            ->orderBy('trimestre')
-            ->get()
-             ->groupBy(function ($reporte) {
-                return $reporte->id_localidad_fk . '-' . Carbon::parse($reporte->fecha_recibido)->year;
-            }) ;
-         
+        $reportes = ReportesObra::whereYear('fecha_captura', $añoSeleccionado)
+            ->with([
+                'localidad.municipio.distrito.region',
+                'obra' => function ($query) {
+                    $query->with('tipoObra', 'localidad');
+                },
+                'enlace'
+            ])
+            ->orderBy('trimestre', 'asc')
+            ->get();
 
-        return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'reportes', 'añoSeleccionado'));
+        $agrupados = [];
+
+        foreach ($reportes as $reporte) {
+            $localidad = $reporte->obra ? $reporte->obra->localidad : $reporte->localidad;
+            $idLocalidad = $localidad->id_localidad ?? null;
+
+            if (!$idLocalidad) {
+                continue;
+            }
+
+            if (!isset($agrupados[$idLocalidad])) {
+                $agrupados[$idLocalidad] = [
+                    'localidad' => $localidad,
+                    'trimestres' => []
+                ];
+            }
+
+            $agrupados[$idLocalidad]['trimestres'][] = [
+                'trimestre' => $reporte->trimestre,
+                'reporte' => $reporte,
+                'obra' => $reporte->obra
+            ];
+        }
+        return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'agrupados', 'añoSeleccionado'));
     }
 
 
     public function store(Request $request)
     {
-        
-
         // Validación de los datos de entrada
         $validatedData = $request->validate([
             'obra' => 'nullable',
@@ -57,13 +80,13 @@ class EntregaReportesController extends Controller
             'detalles_recepcion' => 'nullable|string|max:160',
             'observaciones_relevantes' => 'nullable|string|max:160',
             'tratamiento_observaciones' => 'nullable|string|max:160',
-            'archivo_reporte' => 'file|max:10240|mimes:pdf',
+            'archivo_reporte' => 'file|max:50000|mimes:pdf',
         ]);
 
         if ($validatedData['obra'] === "null") {
             $validatedData['obra'] = null;
         }
-        
+
 
         //Si obra tiene un valor, obtener la obra y sus gastos acumulados
         if (!empty($validatedData['obra'])) {
@@ -80,28 +103,19 @@ class EntregaReportesController extends Controller
                     ->withInput();
             }
         }
-        //dd($request);
 
-        // Obtener el año de `fecha_recibido`
         $anioRecibido = Carbon::parse($validatedData['fecha_recibido'])->year;
 
-
-        // Verificar si ya existe un reporte con el mismo trimestre y año para esta obra
         $query = ReportesObra::where('trimestre', $validatedData['trimestre'])
             ->whereYear('fecha_recibido', $anioRecibido);
 
-
-        // Si la obra no es nula, buscar por id_obra_fk
         if (!is_null($validatedData['obra'])) {
             $query->where('id_obra_fk', $validatedData['obra']);
         } else {
-            // Si la obra es nula, buscar por id_localidad_fk
             $query->where('id_localidad_fk', $validatedData['id_localidad_fk']);
         }
 
         $reporteExistente = $query->exists();
-
-        //dd($validatedData);
 
         if ($reporteExistente) {
             return redirect()
@@ -115,7 +129,7 @@ class EntregaReportesController extends Controller
         $reporte = new ReportesObra();
         $reporte->fecha_recibido = $validatedData['fecha_recibido'];
         $reporte->fecha_captura = Carbon::now();
-        $reporte->gastos = $validatedData['gastos']?? null;
+        $reporte->gastos = $validatedData['gastos'] ?? null;
         $reporte->trimestre = $validatedData['trimestre'];
         $reporte->forma_recepcion = $validatedData['forma_recepcion'];
         $reporte->detalles_recepcion = $validatedData['detalles_recepcion'] ?? null;

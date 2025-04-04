@@ -11,10 +11,16 @@ class CatalogoLocalidades extends Model
     protected $fillable = ['id_municipio_fk', 'localidad_nombre', 'ambito'];
 
     // Relación de muchos a uno con el municipio
-    public function municipio()
+   /*  public function municipio()
     {
         return $this->belongsTo(CatalogoMunicipio::class, 'id_municipio_fk', 'ID');
+    } */
+
+    public function municipio()
+    {
+        return $this->belongsTo(CatalogoMunicipio::class, 'id_municipio_fk');
     }
+
 
     public function obras()
     {

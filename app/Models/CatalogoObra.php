@@ -36,6 +36,6 @@ class CatalogoObra extends Model
 
     public function reportes()
     {
-        return $this->hasMany(ReportesObra::class, 'id_obra_fk', 'id_catalogo_obras');
+        return $this->hasMany(ReportesObra::class, 'id_obra_fk');
     }
 }
