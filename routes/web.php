@@ -90,7 +90,6 @@ Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     Route::get('/export-to-excel/integrantes/{selectedYear}/{region}', [ReportesComiteController::class, 'exportToExcelIntegrantes'])
     ->name('export.excel.integrantes');
     Route::get('/exportar-municipios', [MunicipioController::class, 'export'])->name('exportar.municipios');
-    Route::get('/exportar-reporte-obra/{anio}', [ObrasController::class, 'exportObra'])->name('exportar.reporteObras');
 });
 
 //RUTAS DEL DEPARTAMENTO DE ATENCION CIUDADANA
@@ -152,6 +151,7 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::post('/agregar_tipo_obra', [ObrasController::class, 'agregarTipo'])->name('obras.agregarTipo');
     Route::get('/localidades/{localidadId}/obras', [ObrasController::class, 'getObras'])->name('localidad.obras');
     Route::get('/obras/{obraId}/gastos', [ObrasController::class, 'getGastosObra'])->name('obras.gastos');
+    Route::get('/exportar-reporte-obra/{anio}', [ObrasController::class, 'exportObra'])->name('exportar.reporteObras');
 });
 
 require __DIR__ . '/auth.php';

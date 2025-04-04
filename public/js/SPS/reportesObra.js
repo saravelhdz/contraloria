@@ -18,7 +18,7 @@ function cargarReporte(id) {
             const modalBody = `
                 <p><strong>Fecha Recibido:</strong> ${data.fecha_recibido}</p>
                 <p><strong>Fecha Captura:</strong> ${data.fecha_captura}</p>
-                <p><strong>Gastos:</strong> $${parseFloat(data.gastos).toFixed(2)}</p>
+                 <p><strong>Gastos:</strong> ${data.gastos ? `$${parseFloat(data.gastos).toFixed(2)}` : '-'}</p>
                 <p><strong>Trimestre:</strong> ${data.trimestre}</p>
                 <p><strong>Forma de Recepción:</strong> ${data.forma_recepcion}</p>
                 <p><strong>Detalles Recepción:</strong> ${data.detalles_recepcion || 'N/A'}</p>
