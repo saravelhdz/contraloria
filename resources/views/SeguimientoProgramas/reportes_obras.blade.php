@@ -24,17 +24,25 @@
                 </div>
                 <div class="col-auto">
                     <button type="submit" class="btn btn-primary">Consultar</button>
-                    <a href="{{ route('exportar.reporteObras', ['anio' => $añoSeleccionado]) }}" class="btn btn-outline-success" title="Exportar a Excel">
+                    <a href="{{ route('exportar.reporteObras', ['anio' => $añoSeleccionado]) }}"
+                        class="btn btn-outline-success" title="Exportar a Excel">
                         <i class="ri-file-excel-2-line"></i>
                     </a>
                 </div>
             </div>
         </form>
-        @can('crear reporte seguimiento')
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#obraModal">
-                Agregar reporte
-            </button>
-        @endcan
+        <div>
+            @can('crear reporte seguimiento')
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#obraModal">
+                    Agregar reporte
+                </button>
+            @endcan
+            @can('agregar observaciones relevantes')
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#observacionesModal">
+                    Agregar Observación relevante
+                </button>
+            @endcan
+        </div>
     </div>
 
     <div class="row">
@@ -54,32 +62,36 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($agrupados as $grupo)
+                                    @foreach ($agrupados as $grupo)
                                         @php $localidad = $grupo['localidad']; @endphp
-                                        @foreach($grupo['trimestres'] as $index => $trimestre)
+                                        @foreach ($grupo['trimestres'] as $index => $trimestre)
                                             <tr data-localidad="{{ $localidad->id_localidad }}">
                                                 <td class="localidad">
-                                                    <h5 class="my-0 text-primary">{{ $localidad->localidad_nombre }}</h5>
+                                                    <h5 class="my-0 text-primary">{{ $localidad->localidad_nombre }}
+                                                    </h5>
                                                     <p class="mb-0 txt-muted">{{ $localidad->municipio->Nombre }}</p>
-                                                    <p class="mb-0 txt-muted">{{ $localidad->municipio->distrito->Nombre }}</p>
-                                                    <p class="mb-0 txt-muted">{{ $localidad->municipio->distrito->region->Nombre }}</p>
+                                                    <p class="mb-0 txt-muted">
+                                                        {{ $localidad->municipio->distrito->Nombre }}</p>
+                                                    <p class="mb-0 txt-muted">
+                                                        {{ $localidad->municipio->distrito->region->Nombre }}</p>
                                                 </td>
                                                 <td>
                                                     <a type="button" class="btn btn-soft-secondary"
-                                                       href="javascript:void(0);"
-                                                       onclick="cargarReporte({{ $trimestre['reporte']->id_reportes_obra }})">
-                                                       <i class="mdi mdi-download me-2 text-muted vertical-middle"></i>
-                                                       Trimestre {{ $trimestre['trimestre'] }}
+                                                        href="javascript:void(0);"
+                                                        onclick="cargarReporte({{ $trimestre['reporte']->id_reportes_obra }})">
+                                                        <i class="mdi mdi-download me-2 text-muted vertical-middle"></i>
+                                                        Trimestre {{ $trimestre['trimestre'] }}
                                                     </a>
                                                 </td>
-                                                <td>{{ $trimestre['obra']->nombre_obra ?? 'SIN OBRA REALIZADA DURANTE EL TRIMESTRE' }}</td>
+                                                <td>{{ $trimestre['obra']->nombre_obra ?? 'SIN OBRA REALIZADA DURANTE EL TRIMESTRE' }}
+                                                </td>
                                                 <td>{{ $trimestre['reporte']->fecha_captura }}</td>
                                                 <td>{{ $trimestre['reporte']->enlace->name }}</td>
                                             </tr>
                                         @endforeach
                                     @endforeach
                                 </tbody>
-                                
+
                             </table>
                         </div>
                     </div>

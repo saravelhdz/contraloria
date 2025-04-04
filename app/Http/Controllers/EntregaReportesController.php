@@ -28,6 +28,8 @@ class EntregaReportesController extends Controller
         $regiones = CatalogoRegion::all();
         $tiposObra = CatalogoTipoObra::all();
 
+        $observaciones = Config::get('observaciones.observaciones_relevantes');
+
         $reportes = ReportesObra::whereYear('fecha_captura', $añoSeleccionado)
             ->with([
                 'localidad.municipio.distrito.region',
@@ -62,7 +64,7 @@ class EntregaReportesController extends Controller
                 'obra' => $reporte->obra
             ];
         }
-        return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'agrupados', 'añoSeleccionado'));
+        return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'agrupados', 'añoSeleccionado','observaciones'));
     }
 
 

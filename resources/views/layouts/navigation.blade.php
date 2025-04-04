@@ -31,7 +31,9 @@
                             </a>
                             <div class="dropdown-menu" aria-labelledby="topnav-dashboards">
                                 <a href="{{ route('buzon.index') }}" class="dropdown-item">Buzones</a>
+                                @can('ver reportes')
                                 <a href="{{ route('buzon.informes') }}" class="dropdown-item">Informes</a>
+                                @endcan
                             </div>
                         </li>
                     @endif
@@ -61,7 +63,9 @@
 
                                 <a href="{{route('reportes_programas.index')}}" class="dropdown-item">Reportes de Programas sociales</a>
                                 <a href="{{route('entregaReportes.indexObra')}}" class="dropdown-item">Reportes de obras</a>
+                                @can('ver reportes')
                                 <a href="{{route('reportes.informes')}}" class="dropdown-item">Informes</a>
+                                @endcan
                             </div>
                         </li>
                     @endif
@@ -93,6 +97,7 @@
                     </li>
 
                     <!-- menu catalogo usuarios -->
+                    @role(['Superusuario', 'Director', 'Jefe de Departamento'])
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle arrow-none" href="#" id="topnav-dashboards"
                             role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -105,6 +110,7 @@
                             @endrole
                         </div>
                     </li>
+                    @endrole
 
                     @role('Superusuario')
                         <li class="nav-item dropdown">
