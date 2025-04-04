@@ -9,7 +9,7 @@ use App\Models\CatalogoRegion;
 class LocalidadController extends Controller
 {
     public function index(Request $request)
-        {   
+        {
         $regiones = CatalogoRegion::all();
         $localidades = [];
 
@@ -18,6 +18,28 @@ class LocalidadController extends Controller
         }
 
         return view('sistema.localidad', compact('localidades', 'regiones'));
+    }
+
+    // Agregar nueva localidad a la BD
+    public function store(Request $request)
+    {
+        if (!auth()->user()->can('crear localidad')) {
+            abort(403, 'No tienes permiso para realizar esta acción.');
+        }
+
+        $validatedData = $request->validate([
+            'municipio' => 'required|exists:catalogo_municipio,ID',
+            'ambito' => 'required|string|min:1|max:1',
+            'nombre_localidad' => 'required|string|min:1|max:255',
+        ]);
+
+        CatalogoLocalidades::create([
+            'id_municipio_fk' => $validatedData['municipio'],
+            'localidad_nombre' => $validatedData['nombre_localidad'],
+            'ambito' => $validatedData['ambito'],
+        ]);
+
+        return redirect()->route('localidades.index')->with('success', 'Localidad guardada correctamente');
     }
 
     // Actualizar localidad

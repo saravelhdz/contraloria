@@ -126,6 +126,7 @@ Route::group(['middleware' => ['auth', 'department.access:AC']], function () {
 Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     //LOCALIDADES
     Route::get('/localidades', [LocalidadController::class, 'index'])->name('localidades.index');
+    Route::post('/localidades', [LocalidadController::class, 'store'])->name('localidades.store');
     Route::post('/localidades/{id}/update', [LocalidadController::class, 'update'])->name('localidades.update');
     Route::delete('/localidades/{id}', [LocalidadController::class, 'destroy'])->name('localidades.destroy');
 

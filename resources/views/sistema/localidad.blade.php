@@ -10,8 +10,16 @@
                     <div class="card widget-flat">
                         <div class="card-body">
                             <!-- Región, Distrito, Municipio en una fila de tres columnas -->
+                            <div align="right">
+                                @can('crear localidad')
+                                    <button type="button" class="mb-2 btn btn-primary me-2" data-bs-toggle="modal"
+                                        data-bs-target="#createLocalidadModal" onclick="resetModal()">
+                                        <i class="ri-barricade-fill"></i> Agregar Nueva Localidad
+                                    </button>
+                                @endcan
+                            </div>
                             <div class="row">
-                                <div class="col-md-4 mb-3">
+                                <div class="mb-3 col-md-4">
                                     <label for="region" class="form-label">Región</label>
                                     <select class="form-select" name="region" id="region" required>
                                         <option value="" selected disabled>Selecciona una región</option>
@@ -20,20 +28,20 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-4 mb-3">
+                                <div class="mb-3 col-md-4">
                                     <label for="distrito" class="form-label">Distrito</label>
                                     <select class="form-select" name="distrito" id="distrito" required disabled>
                                         <option value="" selected disabled>Selecciona un distrito</option>
                                     </select>
                                 </div>
-                                <div class="col-md-4 mb-3">
+                                <div class="mb-3 col-md-4">
                                     <label for="municipio" class="form-label">Municipio</label>
                                     <select class="form-select" name="municipio" id="municipio" required disabled>
                                         <option value="" selected disabled>Selecciona un municipio</option>
                                     </select>
                                 </div>
                             </div>
-                            
+
                             <form id="autoSubmitForm" method="GET" action="{{ route('localidades.index') }}">
                                 <input type="hidden" name="municipioID" id="municipioInput">
                             </form>
@@ -105,14 +113,8 @@
             </div>
         </div>
     </div>
-    <!-- Modal para Editar Localidad -->
-    <x-modal id="editModal" title="Editar Localidad" size="lg" form-action="">
-        <div class="mb-3">
-            <label for="localidad_nombre" class="form-label">Nombre de la Localidad</label>
-            <input type="text" class="form-control" name="localidad_nombre" id="localidad_nombre" required>
-        </div>
-    </x-modal>
-    <!-- fIN Modal para Editar Localidad -->
+    @include('sistema.partials.modalLocalidades')
+
 </x-app-layout>
 
 
