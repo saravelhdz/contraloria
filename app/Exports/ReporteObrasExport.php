@@ -25,13 +25,13 @@ class ReporteObrasExport implements FromCollection, WithHeadings
         ])
         ->whereYear('fecha_recibido', $this->selectedYear)
         ->orderBy('trimestre')
-        ->lazy() // Usa LazyCollection para optimizar la carga de datos
+        ->get() 
         ->map(function ($reporte) {
             return [
-                'nombre_region' => $reporte->obra->localidad->municipio->distrito->region->nombre ?? null,
-                'nombre_distrito' => $reporte->obra->localidad->municipio->distrito->nombre ?? null,
-                'nombre_municipio' => $reporte->obra->localidad->municipio->nombre ?? null,
-                'nombre_localidad' => $reporte->obra->localidad->nombre ?? null,
+                'nombre_region' => $reporte->obra->localidad->municipio->distrito->region->Nombre ?? $reporte->localidad->municipio->distrito->region->Nombre,
+                'nombre_distrito' => $reporte->obra->localidad->municipio->distrito->Nombre ??  $reporte->localidad->municipio->distrito->Nombre,
+                'nombre_municipio' => $reporte->obra->localidad->municipio->Nombre ?? $reporte->localidad->municipio->Nombre,
+                'nombre_localidad' => $reporte->obra->localidad->localidad_nombre ?? $reporte->localidad->localidad_nombre,
                 'nombre_obra' => $reporte->obra->nombre_obra ?? 'SIN OBRAS REALIZADAS, DURANTE EL TRIMESTRE',
                 'nombre_enlace' => $reporte->enlace->name ?? null,
                 'fecha_recibido' => $reporte->fecha_recibido,
