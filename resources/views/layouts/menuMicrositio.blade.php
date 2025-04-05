@@ -86,10 +86,10 @@
                                 <li><a class="dropdown-item" target="_blank"
                                     href="{{ asset('files/Reporte Evaluar para Mejorar 1er. trimestre 2025.pdf') }}">1er informe trimestral</a></li>
                             </ul>
-                            <a class="dropdown-item" href="{{ asset('files/Reporte Evaluar para Mejorar 1er. trimestre 2025.pdf') }}">
-                                Evaluar para Mejorar
-                            </a>
                         </div>
+                        <a class="dropdown-item" href="{{ asset('files/Reporte Evaluar para Mejorar 1er. trimestre 2025.pdf') }}">
+                            Evaluar para Mejorar
+                        </a>
                     </div>
                 </li>
 
