@@ -184,6 +184,7 @@ class WelcomeController extends Controller
         $avance = Cache::remember("avance_trimestral_{$currentYear}", 3600, function () use ($municipiosAcreditados) {
             return $this->calculateTrimestralAdvance($municipiosAcreditados, count($municipiosAcreditados));
         });
+        
 
         return view('dashboard', compact('comitesCapacitados','numCapacitados', 'totalReportes', 'tabla', 'avance', 'totalObra', 'totalProgramas'));
     }
