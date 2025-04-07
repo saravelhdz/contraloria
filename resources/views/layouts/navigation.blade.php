@@ -60,11 +60,10 @@
                                 <i class="ri-folder-chart-fill"></i>Entrega de reportes <div class="arrow-down"></div>
                             </a>
                             <div class="dropdown-menu" aria-labelledby="topnav-dashboards">
-
                                 <a href="{{route('reportes_programas.index')}}" class="dropdown-item">Reportes de Programas sociales</a>
                                 <a href="{{route('entregaReportes.indexObra')}}" class="dropdown-item">Reportes de obras</a>
                                 @can('ver reportes')
-                                <a href="{{route('reportes.informes')}}" class="dropdown-item">Informes</a>
+                                {{-- <a href="{{route('reportes.informes')}}" class="dropdown-item">Informes</a> --}}
                                 @endcan
                             </div>
                         </li>
