@@ -181,12 +181,6 @@
                                                 <th>3er trimestre</th>
                                                 <th>4to trimestre</th>
                                                 <th>Total reportes</th>
-                                                <th>Fecha recepcion</th>
-                                                <th>Fecha captura</th>
-                                                <th>Forma de recepcion</th>
-                                                <th>Detalles de recepcion</th>
-                                                <th>Observaciones relevantes</th>
-                                                <th>Tratamiento de observaciones</th>
                                                 <th>Enlace</th>
                                             </tr>
                                         </thead>
@@ -235,12 +229,6 @@
                                                     <td>{{ $reporte->trimestre_3 }}</td>
                                                     <td>{{ $reporte->trimestre_4 }}</td>
                                                     <td>{{ $reporte->total_reportes }}</td>
-                                                    <td>{{ $reporte->fecha_recibido }}</td>
-                                                    <td>{{ $reporte->fecha_captura }}</td>
-                                                    <td>{{ $reporte->forma_recepcion }}</td>
-                                                    <td>{{ $reporte->detalles_recepcion }}</td>
-                                                    <td>{{ $reporte->observaciones_relevantes }}</td>
-                                                    <td>{{ $reporte->tratamiento_observaciones }}</td>
                                                     <td>{{ $reporte->enlace }}</td>
                                                 </tr>
                                             @endforeach
@@ -342,11 +330,9 @@
                                                 <th>Región</th>
                                                 <th># Municipios</th>
                                                 <th># Municipios Acreditados</th>
-                                                <th># Comités con Entrega de Reportes</th>
-                                                <th>% Avance</th>
-                                                <th># Reportes Recibidos</th>
+                                                <th></th>
                                                 <th># Reportes de Programas Sociales</th>
-                                                <th># Reportes de Obras</th>
+                                                <th># Comités con Entrega de Reportes</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -355,19 +341,9 @@
                                                     <td>{{ $reporte->region }}</td>
                                                     <td>{{ $reporte->num_municipios }}</td>
                                                     <td>{{ $reporte->num_municipios_acreditados }}</td>
-                                                    <td>{{ $reporte->num_comites_con_reportes }}</td>
-                                                    <td>
-                                                        <div class="progress">
-                                                            <div class="progress-bar" role="progressbar"
-                                                                style="width: {{ $reporte->porcentaje_avance }}%;"
-                                                                aria-valuenow="{{ $reporte->porcentaje_avance }}"
-                                                                aria-valuemin="0" aria-valuemax="100">
-                                                                {{ $reporte->porcentaje_avance }}%</div>
-                                                        </div>
-                                                    </td>
-                                                    <td>{{ $reporte->total_reportes_recibidos }}</td>
-                                                    <td>{{ $reporte->reportes_programas_sociales }}</td>
                                                     <td>{{ $reporte->reportes_obras }}</td>
+                                                    <td>{{ $reporte->reportes_programas_sociales }}</td>
+                                                    <td>{{ $reporte->num_comites_con_reportes }}</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
