@@ -34,7 +34,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/registrar_integrantes/{id}', [IntegrantesComiteController::class, 'index'])->name('integrantes.index');
 
     //LOG
-    Route::get('log-viewer', [LogViewerController::class, 'index'])->name('log-viewer');
+    Route::get('log', [LogViewerController::class, 'index'])->name('log-viewer');
 
     //USUARIOS
     Route::resource('usuarios', UsuariosController::class);
@@ -148,6 +148,11 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::post('/guardar_obras', [ObrasController::class, 'store'])->name('obras.store');
     Route::get('/ver_obras/{id}', [ObrasController::class, 'show'])->name('obras.show');
     Route::post('/obras_actualizar/{id}', [ObrasController::class, 'update'])->name('obras.update');
+
+
+
+
+
     Route::delete('/eliminar_obra/{id}', [ObrasController::class, 'destroy'])->name('obras.destroy');
     Route::post('/agregar_tipo_obra', [ObrasController::class, 'agregarTipo'])->name('obras.agregarTipo');
     Route::get('/localidades/{localidadId}/obras', [ObrasController::class, 'getObras'])->name('localidad.obras');

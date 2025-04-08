@@ -40,7 +40,7 @@ function cargarReporte(id) {
 }
 
 // Función para eliminar un reporte con confirmación
-function eliminarReporte(id) {
+/* function eliminarReporte(id) {
     Swal.fire({
         title: '¿Estás seguro?',
         text: "No podrás deshacer esta acción.",
@@ -73,7 +73,7 @@ function eliminarReporte(id) {
                 });
         }
     });
-}
+} */
 
 // Mostrar campo de detalles si la recepción es en archivo digital
 function toggleRecepcionInput(select) {
