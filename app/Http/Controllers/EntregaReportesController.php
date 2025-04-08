@@ -64,7 +64,7 @@ class EntregaReportesController extends Controller
                 'obra' => $reporte->obra
             ];
         }
-        return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'agrupados', 'añoSeleccionado','observaciones'));
+        return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'agrupados', 'añoSeleccionado', 'observaciones'));
     }
 
 
@@ -464,5 +464,32 @@ class EntregaReportesController extends Controller
             ->where('estatus', 6) // Ajusta según cómo se guarda el estado
             ->exists();
         return response()->json(['acreditado' => $acreditado]);
+    }
+
+    public function uploadReporte(Request $request, $id)
+    {
+            // Buscar el reporte por ID
+            $reporte = ReportesPrograma::findOrFail($id);
+
+            // Extraer el año de la fecha recibida
+            $fechaRecibido = \Carbon\Carbon::parse($reporte->fecha_recibido);
+            $anio = $fechaRecibido->format('Y'); // Obtener el año en formato "YYYY"
+
+            // Definir la ruta con el formato deseado
+            $ruta = 'reportes/' . $anio . '/obra/';
+
+            // Subir el archivo a la ruta dinámica
+            $path = $request->file('archivo_reporte')->store($ruta, 'public');
+
+            // Guardar la ruta en el campo `archivo_reporte`
+            $reporte->archivo_reporte = $path;
+            $reporte->save();
+
+            // Retornar respuesta exitosa
+            return response()->json([
+                'message' => 'Archivo subido correctamente.',
+                'path' => $path
+            ]);
+        
     }
 }

@@ -59,6 +59,7 @@
                                         <th>Obra</th>
                                         <th>Fecha Captura</th>
                                         <th>Enlace</th>
+                                        <th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -75,18 +76,28 @@
                                                     <p class="mb-0 txt-muted">
                                                         {{ $localidad->municipio->distrito->region->Nombre }}</p>
                                                 </td>
-                                                <td>
-                                                    <a type="button" class="btn btn-soft-secondary"
-                                                        href="javascript:void(0);"
-                                                        onclick="cargarReporte({{ $trimestre['reporte']->id_reportes_obra }})">
-                                                        <i class="mdi mdi-download me-2 text-muted vertical-middle"></i>
+                                                <td class="align-middle">
+                                                    <span class="badge bg-primary">
                                                         Trimestre {{ $trimestre['trimestre'] }}
-                                                    </a>
+                                                    </span>
                                                 </td>
                                                 <td>{{ $trimestre['obra']->nombre_obra ?? 'SIN OBRA REALIZADA DURANTE EL TRIMESTRE' }}
                                                 </td>
                                                 <td>{{ $trimestre['reporte']->fecha_captura }}</td>
                                                 <td>{{ $trimestre['reporte']->enlace->name }}</td>
+                                                <td>
+                                                    <a  href="javascript:void(0);" onclick="cargarReporte({{ $trimestre['reporte']->id_reportes_obra }})" class="btn btn-primary btn-sm">
+                                                        <i class="ri-eye-fill" title="Ver Reporte"></i>
+                                                    </a>
+                                                    <a  href="javascript:void(0);"  class="btn btn-secondary btn-sm">
+                                                        <i class="ri-file-edit-fill" title="Editar Reporte"></i>
+                                                    </a>
+                                                    <a  href="#" onclick="eliminarReporte(currentReporteId)"
+                                                     class="btn btn-danger btn-sm">
+                                                        <i class="ri-delete-bin-2-fill" title="Eliminar Reporte"></i>
+                                                    </a>
+                                                </td>
+                                                
                                             </tr>
                                         @endforeach
                                     @endforeach
@@ -104,4 +115,4 @@
 </x-app-layout>
 
 <script src="{{ asset('js/SPS/reportesObra.js') }}"></script>
-<meta name="csrf-token" content="{{ csrf_token() }}">
+{{-- <meta name="csrf-token" content="{{ csrf_token() }}"> --}}

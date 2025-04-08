@@ -157,7 +157,7 @@ class WelcomeController extends Controller
             return $this->getComitesCount($currentYear, 6);
         });
 
-        $comitesCapacitados = Cache::remember("comites_capacitados_{$currentYear}", 3600, function () use ($currentYear) {
+        $municipiosCapacitados = Cache::remember("municipios_capacitados_{$currentYear}", 3600, function () use ($currentYear) {
             return $this->getMunicipiosCapacitados($currentYear);
         });
 
@@ -186,7 +186,7 @@ class WelcomeController extends Controller
         });
         
 
-        return view('dashboard', compact('comitesCapacitados','numCapacitados', 'totalReportes', 'tabla', 'avance', 'totalObra', 'totalProgramas'));
+        return view('dashboard', compact('municipiosCapacitados','numCapacitados', 'totalReportes', 'tabla', 'avance', 'totalObra', 'totalProgramas'));
     }
 
     private function calculateTrimestralAdvance($municipiosAcreditados, $totalMunicipiosAcreditados)

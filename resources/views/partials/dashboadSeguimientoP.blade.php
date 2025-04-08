@@ -181,7 +181,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($comitesCapacitados as $comite)
+                @foreach ($municipiosCapacitados as $comite)
                     <tr>
                         <td>{{ $comite->folio_comite }}</td>
                         <td>{{ $comite->municipio->Nombre }} </td>

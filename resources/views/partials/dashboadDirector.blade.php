@@ -9,7 +9,7 @@
                             <i class="mdi mdi-account-multiple widget-icon"></i>
                         </div>
                         <h5 class="text-muted fw-normal mt-0" title="Number of Customers">Comites capacitados</h5>
-                        <h3 class="mt-3 mb-3">{{ $comitesCapacitados->count() }}</h3>
+                        <h3 class="mt-3 mb-3">{{ $comitesCapacitados }}</h3>
                     </div> <!-- end card-body-->
                 </div> <!-- end card-->
             </div> <!-- end col-->

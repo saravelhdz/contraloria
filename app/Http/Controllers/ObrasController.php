@@ -46,7 +46,6 @@ class ObrasController extends Controller
     public function getObras($localidadId)
     {
         $obras = CatalogoObra::where('id_localidad_fk', $localidadId)
-                    ->where('estatus', '!=', 'Terminada')
                     ->get(['id_catalogo_obras', 'nombre_obra', 'estatus']);
 
         return response()->json($obras);
