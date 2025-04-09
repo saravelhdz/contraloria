@@ -143,11 +143,15 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::delete('/_eliminar_reportes_programas/{id}', [EntregaReportesController::class, 'destroyPrograma'])->name('reportes_programas.destroy');
     Route::post('/observaciones_relevantes', [EntregaReportesController::class, 'ObservacionesRelevantes'])->name('observaciones_relevantes.store');
     Route::get('/validar-acreditacion-municipio/{id}', [EntregaReportesController::class, 'validarMunicipio']);
+    Route::put('/reportes/programas/{id}', [EntregaReportesController::class, 'updatePrograma'])->name('reportes.programa.update');
+
     //OBRAS
     Route::get('/obras', [ObrasController::class, 'index'])->name('obras.index');
     Route::post('/guardar_obras', [ObrasController::class, 'store'])->name('obras.store');
     Route::get('/ver_obras/{id}', [ObrasController::class, 'show'])->name('obras.show');
-    Route::post('/obras_actualizar/{id}', [ObrasController::class, 'update'])->name('obras.update');
+    Route::put('/reportes/obra/{id}', [EntregaReportesController::class, 'updateObra'])->name('reportes.obra.update');
+
+
 
 
 

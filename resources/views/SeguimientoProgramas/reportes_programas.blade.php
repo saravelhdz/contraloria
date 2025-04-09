@@ -49,6 +49,7 @@
                                         <th>Programa</th>
                                         <th>Fecha Captura</th>
                                         <th>Enlace</th>
+                                        <th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -57,22 +58,41 @@
                                         @foreach ($reportesPorProgramaYAño as $reporte)
                                             <tr data-localidad="{{ $localidad->id_localidad }}">
                                                 <td class="localidad">
-                                                    <h5 class="my-0 text-primary">{{ $localidad->localidad_nombre }}</h5>
+                                                    <h5 class="my-0 text-primary">{{ $localidad->localidad_nombre }}
+                                                    </h5>
                                                     <p class="mb-0 txt-muted">{{ $localidad->municipio->Nombre }}</p>
-                                                    <p class="mb-0 txt-muted">{{ $localidad->municipio->distrito->Nombre }}</p>
-                                                    <p class="mb-0 txt-muted">{{ $localidad->municipio->distrito->region->Nombre }}</p>
+                                                    <p class="mb-0 txt-muted">
+                                                        {{ $localidad->municipio->distrito->Nombre }}</p>
+                                                    <p class="mb-0 txt-muted">
+                                                        {{ $localidad->municipio->distrito->region->Nombre }}</p>
                                                 </td>
-                                                <td>
-                                                    <a type="button" class="btn btn-soft-secondary"
-                                                       href="javascript:void(0);"
-                                                       onclick="cargarReporte({{ $reporte->id_reportes_programas }})">
-                                                        <i class="mdi mdi-download me-2 text-muted vertical-middle"></i>
+                                                <td class="align-middle">
+                                                    <span class="badge bg-primary">
                                                         Trimestre {{ $reporte->trimestre }}
-                                                    </a>
+                                                    </span>
                                                 </td>
                                                 <td>{{ $reporte->programa->nombre_dependencia_programa }}</td>
                                                 <td>{{ $reporte->fecha_captura }}</td>
                                                 <td>{{ $reporte->enlace->name }}</td>
+                                                <td>
+                                                    <a href="javascript:void(0);"
+                                                        onclick="cargarReporte({{ $reporte->id_reportes_programas }})"
+                                                        class="btn btn-primary btn-sm">
+                                                        <i class="ri-eye-fill" title="Ver Reporte"></i>
+                                                    </a>
+                                                    @can('editar reporte seguimiento')
+                                                        <a href="javascript:void(0);" class="btn btn-secondary btn-sm"
+                                                             onclick="editarReporte({{ $reporte->id_reportes_programas }})" >
+                                                            <i class="ri-file-edit-fill" title="Editar Reporte"></i>
+                                                        </a>
+                                                    @endcan
+                                                    @can('eliminar reporte seguimiento')
+                                                        <a href="#" onclick="eliminarReporte(currentReporteId)"
+                                                            class="btn btn-danger btn-sm">
+                                                            <i class="ri-delete-bin-2-fill" title="Eliminar Reporte"></i>
+                                                        </a>
+                                                    @endcan
+                                                </td>
                                             </tr>
                                         @endforeach
                                     @endforeach

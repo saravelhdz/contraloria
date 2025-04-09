@@ -36,7 +36,7 @@ class EntregaReportesController extends Controller
                 'obra' => function ($query) {
                     $query->with('tipoObra', 'localidad');
                 },
-                'enlace'
+                'enlace',
             ])
             ->orderBy('trimestre', 'asc')
             ->get();
@@ -54,19 +54,18 @@ class EntregaReportesController extends Controller
             if (!isset($agrupados[$idLocalidad])) {
                 $agrupados[$idLocalidad] = [
                     'localidad' => $localidad,
-                    'trimestres' => []
+                    'trimestres' => [],
                 ];
             }
 
             $agrupados[$idLocalidad]['trimestres'][] = [
                 'trimestre' => $reporte->trimestre,
                 'reporte' => $reporte,
-                'obra' => $reporte->obra
+                'obra' => $reporte->obra,
             ];
         }
         return view('SeguimientoProgramas.reportes_obras', compact('regiones', 'tiposObra', 'agrupados', 'añoSeleccionado', 'observaciones'));
     }
-
 
     public function store(Request $request)
     {
@@ -85,10 +84,9 @@ class EntregaReportesController extends Controller
             'archivo_reporte' => 'file|max:50000|mimes:pdf',
         ]);
 
-        if ($validatedData['obra'] === "null") {
+        if ($validatedData['obra'] === 'null') {
             $validatedData['obra'] = null;
         }
-
 
         //Si obra tiene un valor, obtener la obra y sus gastos acumulados
         if (!empty($validatedData['obra'])) {
@@ -108,8 +106,7 @@ class EntregaReportesController extends Controller
 
         $anioRecibido = Carbon::parse($validatedData['fecha_recibido'])->year;
 
-        $query = ReportesObra::where('trimestre', $validatedData['trimestre'])
-            ->whereYear('fecha_recibido', $anioRecibido);
+        $query = ReportesObra::where('trimestre', $validatedData['trimestre'])->whereYear('fecha_recibido', $anioRecibido);
 
         if (!is_null($validatedData['obra'])) {
             $query->where('id_obra_fk', $validatedData['obra']);
@@ -125,7 +122,6 @@ class EntregaReportesController extends Controller
                 ->withErrors(['trimestre' => 'Ya existe un reporte para este trimestre en el año seleccionado.'])
                 ->withInput();
         }
-
 
         // Crear el nuevo reporte de obra
         $reporte = new ReportesObra();
@@ -148,8 +144,9 @@ class EntregaReportesController extends Controller
 
         // Guardar el archivo si se ha cargado uno
         if ($request->hasFile('archivo_reporte')) {
-            $localidadId = $reporte->id_localidad_fk;
-            $path = "Reportes/{$localidadId}/obra";
+            $fecha = Carbon::parse($validatedData['fecha_recibido']);
+            $year = $fecha->year;
+            $path = "Reportes/{$year}/obra";
             $filePath = $request->file('archivo_reporte')->store($path, 'public');
 
             $reporte->archivo_reporte = $filePath;
@@ -264,13 +261,7 @@ class EntregaReportesController extends Controller
         $anioRecibido = Carbon::parse($validatedData['fecha_recibido'])->year;
 
         // Verificar si ya existe un reporte con el mismo trimestre y año para este programa
-        $reporteExistente = ReportesPrograma::where('id_programa_fk', $validatedData['id_programa_fk'])
-            ->where('id_localidad_fk', $validatedData['id_localidad'])
-            ->where('trimestre', $validatedData['trimestre'])
-            ->whereYear('fecha_recibido', $anioRecibido)
-            ->exists();
-
-
+        $reporteExistente = ReportesPrograma::where('id_programa_fk', $validatedData['id_programa_fk'])->where('id_localidad_fk', $validatedData['id_localidad'])->where('trimestre', $validatedData['trimestre'])->whereYear('fecha_recibido', $anioRecibido)->exists();
 
         if ($reporteExistente) {
             return redirect()
@@ -281,12 +272,13 @@ class EntregaReportesController extends Controller
 
         // Almacenar el archivo en el sistema de archivos
         if ($request->hasFile('archivo_reporte')) {
-            $validatedData['archivo_reporte'] = $request->file('archivo_reporte')->store('Reportes/' . $validatedData['id_localidad'] . '/programas', 'public');
+            $validatedData['archivo_reporte'] = $request->file('archivo_reporte')->store('Reportes/' . $anioRecibido . '/programas', 'public');
         }
 
         // Verificar que el municipio esté acreditado en el año correspondiente
         if (!AcreditacionComite::estaAcreditado($municipioId, $anioRecibido)) {
-            return redirect()->back()
+            return redirect()
+                ->back()
                 ->withErrors(['obra' => 'El municipio no está acreditado para el año seleccionado.'])
                 ->withInput();
         }
@@ -309,7 +301,6 @@ class EntregaReportesController extends Controller
         }
         return response()->json($reporte);
     }
-
 
     public function indexinforme(Request $request)
     {
@@ -372,17 +363,11 @@ class EntregaReportesController extends Controller
         $reporteObrasPorRegion = collect(DB::select($query));
 
         if ($weekNumber === 'Todo') {
-            $reporteGeneral = DB::table('view_reporte_avance')
-                ->whereYear('fecha_captura', $currentYear)
-                ->get();
+            $reporteGeneral = DB::table('view_reporte_avance')->whereYear('fecha_captura', $currentYear)->get();
 
-            $reportesObra = DB::table('view_reporte_obras')
-                ->whereYear('fecha_inicio', $currentYear)
-                ->get();
+            $reportesObra = DB::table('view_reporte_obras')->whereYear('fecha_inicio', $currentYear)->get();
 
-            $reportesProgramas = DB::table('view_reporte_programas')
-                ->whereYear('fecha_recibido', $currentYear)
-                ->get();
+            $reportesProgramas = DB::table('view_reporte_programas')->whereYear('fecha_recibido', $currentYear)->get();
         } else {
             $startOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->startOfWeek();
             $endOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->endOfWeek();
@@ -400,38 +385,32 @@ class EntregaReportesController extends Controller
                 ->get();
         }
 
-        return view('SeguimientoProgramas.informes', compact(
-            'reportes',
-            'totals',
-            'reportesObra',
-            'reportesProgramas',
-            'reporteGeneral',
-            'reporteObrasPorRegion',
-            'tiposObra',
-            'weekNumber',
-            'currentYear'
-        ));
+        return view('SeguimientoProgramas.informes', compact('reportes', 'totals', 'reportesObra', 'reportesProgramas', 'reporteGeneral', 'reporteObrasPorRegion', 'tiposObra', 'weekNumber', 'currentYear'));
     }
 
     public function destroyObra($id)
-    {
-        try {
-            $reporte = ReportesObra::findOrFail($id); // Buscar el reporte por ID
+{
+    try {
+        $reporte = ReportesObra::findOrFail($id); // Buscar el reporte por ID
 
-            // Verificar si el reporte tiene un archivo asociado
-            if ($reporte->archivo_reporte) {
-                // Eliminar el archivo del almacenamiento, asumiendo que está en 'public'
-                Storage::delete('public/' . $reporte->archivo_reporte);
+        // Verificar si el reporte tiene un archivo asociado
+        if ($reporte->archivo_reporte) {
+            // Eliminar el archivo del almacenamiento, asumiendo que está en 'public'
+            $filePath = 'public/' . $reporte->archivo_reporte;
+            if (Storage::exists($filePath)) {
+                Storage::delete($filePath); // Eliminar archivo solo si existe
             }
-
-            // Eliminar el reporte de la base de datos
-            $reporte->delete();
-
-            return response()->json(['message' => 'Reporte y archivo eliminados correctamente'], 200);
-        } catch (\Exception $e) {
-            return response()->json(['message' => 'Error al eliminar el reporte'], 500);
         }
+
+        // Eliminar el reporte de la base de datos
+        $reporte->delete();
+
+        return response()->json(['message' => 'Reporte y archivo eliminados correctamente'], 200);
+    } catch (\Exception $e) {
+        return response()->json(['message' => 'Error al eliminar el reporte'], 500);
     }
+}
+
 
     public function destroyPrograma($id)
     {
@@ -466,30 +445,75 @@ class EntregaReportesController extends Controller
         return response()->json(['acreditado' => $acreditado]);
     }
 
-    public function uploadReporte(Request $request, $id)
+    public function updateObra(Request $request, $id)
     {
-            // Buscar el reporte por ID
-            $reporte = ReportesPrograma::findOrFail($id);
+        $reporte = ReportesObra::findOrFail($id);
 
-            // Extraer el año de la fecha recibida
-            $fechaRecibido = \Carbon\Carbon::parse($reporte->fecha_recibido);
-            $anio = $fechaRecibido->format('Y'); // Obtener el año en formato "YYYY"
+        $validated = $request->validate([
+            'fecha_recibido' => 'required|date',
+            'gastos' => 'nullable|numeric',
+            'trimestre' => 'required|in:1,2,3,4',
+            'observaciones_relevantes' => 'nullable|string|max:160',
+            'tratamiento_observaciones' => 'nullable|string|max:160',
+            'archivo_reporte' => 'nullable|file|max:50000|mimes:pdf',
+        ]);
+    
+        if ($request->hasFile('archivo_reporte')) {
+            // Borrar el archivo anterior si existe
+            if ($reporte->archivo_reporte && Storage::disk('public')->exists($reporte->archivo_reporte)) {
+                Storage::disk('public')->delete($reporte->archivo_reporte);
+            }
+    
+            $fecha = Carbon::parse($validated['fecha_recibido']);
+            $year = $fecha->year;
+    
+            $path = "Reportes/{$year}/obra";
+            $filePath = $request->file('archivo_reporte')->store($path, 'public');
+    
+            $validated['archivo_reporte'] = $filePath;
+        }
+    
+        $reporte->update($validated);
 
-            // Definir la ruta con el formato deseado
-            $ruta = 'reportes/' . $anio . '/obra/';
+        return redirect()->back()->with('success', 'Reporte actualizado correctamente.');
+    }
 
-            // Subir el archivo a la ruta dinámica
-            $path = $request->file('archivo_reporte')->store($ruta, 'public');
+    public function updatePrograma(Request $request, $id)
+    {
+        $reporte = ReportesPrograma::findOrFail($id);
 
-            // Guardar la ruta en el campo `archivo_reporte`
-            $reporte->archivo_reporte = $path;
-            $reporte->save();
+        $validated = $request->validate([
+            'fecha_recibido' => 'required|date',
+            'trimestre' => 'required|in:1,2,3,4',
+            'observaciones_relevantes' => 'nullable|string|max:160',
+            'tratamiento_observaciones' => 'nullable|string|max:160',
+            'observaciones_programa' => 'nullable|string',
+            'archivo_reporte' => 'nullable|file|mimes:pdf|max:10240',
+            'tipo_apoyo' => 'required|string|in:EFECTIVO,TARJETA,VALES,ESPECIE,NINGUNO',
+            'importe_entregado' => 'nullable|numeric',
+            'beneficiarios_hombres' => 'nullable|numeric',
+            'beneficiarios_mujeres' => 'nullable|numeric',
+            'beneficiarios_ninos' => 'nullable|numeric',
+            'beneficiarios_ninas' => 'nullable|numeric',
+        ]);
+    
+        if ($request->hasFile('archivo_reporte')) {
+            // Borrar el archivo anterior si existe
+            if ($reporte->archivo_reporte && Storage::disk('public')->exists($reporte->archivo_reporte)) {
+                Storage::disk('public')->delete($reporte->archivo_reporte);
+            }
+    
+            $fecha = Carbon::parse($validated['fecha_recibido']);
+            $year = $fecha->year;
+    
+            $path = "Reportes/{$year}/programas";
+            $filePath = $request->file('archivo_reporte')->store($path, 'public');
+    
+            $validated['archivo_reporte'] = $filePath;
+        }
+    
+        $reporte->update($validated);
 
-            // Retornar respuesta exitosa
-            return response()->json([
-                'message' => 'Archivo subido correctamente.',
-                'path' => $path
-            ]);
-        
+        return redirect()->back()->with('success', 'Reporte actualizado correctamente.');
     }
 }

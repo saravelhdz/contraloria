@@ -12,10 +12,6 @@
              </div>
              <div class="modal-footer">
                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                 @can('eliminar reporte seguimiento')
-                     <button type="button" class="btn btn-danger"
-                         onclick="eliminarReporte(currentReporteId)">Eliminar</button>
-                 @endcan
              </div>
          </div>
      </div>
