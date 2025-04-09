@@ -86,23 +86,27 @@
                                                 <td>{{ $trimestre['reporte']->fecha_captura }}</td>
                                                 <td>{{ $trimestre['reporte']->enlace->name }}</td>
                                                 <td>
-                                                    <a  href="javascript:void(0);" onclick="cargarReporte({{ $trimestre['reporte']->id_reportes_obra }})" class="btn btn-primary btn-sm">
+                                                    <a href="javascript:void(0);"
+                                                        onclick="cargarReporte({{ $trimestre['reporte']->id_reportes_obra }})"
+                                                        class="btn btn-primary btn-sm">
                                                         <i class="ri-eye-fill" title="Ver Reporte"></i>
                                                     </a>
-                                                    <a  href="javascript:void(0);"  class="btn btn-secondary btn-sm">
+                                                    @can('editar reporte seguimiento')
+                                                    <a href="javascript:void(0);" class="btn btn-secondary btn-sm"
+                                                        onclick="editarReporte({{ $trimestre['reporte']->id_reportes_obra }})">
                                                         <i class="ri-file-edit-fill" title="Editar Reporte"></i>
                                                     </a>
-                                                    <a  href="#" onclick="eliminarReporte(currentReporteId)"
-                                                     class="btn btn-danger btn-sm">
+                                                    @endcan
+                                                    @can('eliminar reporte seguimiento')
+                                                    <a href="#"  onclick="eliminarReporte(currentReporteId)" class="btn btn-danger btn-sm">
                                                         <i class="ri-delete-bin-2-fill" title="Eliminar Reporte"></i>
                                                     </a>
+                                                    @endcan
                                                 </td>
-                                                
                                             </tr>
                                         @endforeach
                                     @endforeach
                                 </tbody>
-
                             </table>
                         </div>
                     </div>
@@ -115,4 +119,3 @@
 </x-app-layout>
 
 <script src="{{ asset('js/SPS/reportesObra.js') }}"></script>
-{{-- <meta name="csrf-token" content="{{ csrf_token() }}"> --}}
