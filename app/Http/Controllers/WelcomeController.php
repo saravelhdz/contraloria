@@ -180,25 +180,32 @@ class WelcomeController extends Controller
         $municipiosAcreditados = Cache::remember("municipios_acreditados_{$currentYear}", 3600, function () use ($currentYear) {
             return $this->getMunicipiosAcreditados($currentYear);
         });
-
-        $avance = Cache::remember("avance_trimestral_{$currentYear}", 3600, function () use ($municipiosAcreditados) {
-            return $this->calculateTrimestralAdvance($municipiosAcreditados, count($municipiosAcreditados));
-        });
-        
+        //dd($this->calculateTrimestralAdvance($municipiosAcreditados, count($municipiosAcreditados))); 
+        $avance = $this->calculateTrimestralAdvance($municipiosAcreditados, count($municipiosAcreditados));   
+           
 
         return view('dashboard', compact('municipiosCapacitados','numCapacitados', 'totalReportes', 'tabla', 'avance', 'totalObra', 'totalProgramas'));
     }
 
     private function calculateTrimestralAdvance($municipiosAcreditados, $totalMunicipiosAcreditados)
     {
-        $reportesPorTrimestre = DB::table('view_reportesGeneral_SPS')->whereIn('municipio', $municipiosAcreditados)->select(DB::raw('SUM(programas_1er_trim > 0 OR obras_1er_trim > 0) as trimestre_1'), DB::raw('SUM(programas_2do_trim > 0 OR obras_2do_trim > 0) as trimestre_2'), DB::raw('SUM(programas_3er_trim > 0 OR obras_3er_trim > 0) as trimestre_3'), DB::raw('SUM(programas_4to_trim > 0 OR obras_4to_trim > 0) as trimestre_4'))->first();
-
+        $reportesPorTrimestre = DB::table('view_reportesGeneral_SPS')
+    ->whereIn('id_municipio', $municipiosAcreditados)
+    ->select([
+        DB::raw('SUM(programas_1er_trim > 0 OR obras_1er_trim > 0) as trimestre_1'),
+        DB::raw('SUM(programas_2do_trim > 0 OR obras_2do_trim > 0) as trimestre_2'),
+        DB::raw('SUM(programas_3er_trim > 0 OR obras_3er_trim > 0) as trimestre_3'),
+        DB::raw('SUM(programas_4to_trim > 0 OR obras_4to_trim > 0) as trimestre_4')
+    ])
+    ->first();
+    //dd($reportesPorTrimestre);
         return [
             'trimestre_1' => $totalMunicipiosAcreditados > 0 ? ($reportesPorTrimestre->trimestre_1 / $totalMunicipiosAcreditados) * 100 : 0,
             'trimestre_2' => $totalMunicipiosAcreditados > 0 ? ($reportesPorTrimestre->trimestre_2 / $totalMunicipiosAcreditados) * 100 : 0,
             'trimestre_3' => $totalMunicipiosAcreditados > 0 ? ($reportesPorTrimestre->trimestre_3 / $totalMunicipiosAcreditados) * 100 : 0,
             'trimestre_4' => $totalMunicipiosAcreditados > 0 ? ($reportesPorTrimestre->trimestre_4 / $totalMunicipiosAcreditados) * 100 : 0,
         ];
+
     }
 
     private function getSolicitudesPorMesAno()
@@ -223,7 +230,7 @@ class WelcomeController extends Controller
 
     private function getMunicipiosAcreditados($currentYear)
     {
-        return DB::table('acreditacion_comites')->whereIn('estatus', self::STATUS_ACCREDITED)->where('ejercicio', $currentYear)->pluck('id_catalogo_municipio_fk')->toArray();
+        return DB::table('acreditacion_comites')->where('estatus', 6)->where('ejercicio', $currentYear)->pluck('id_catalogo_municipio_fk')->toArray();
     }
 
     private function getUltimosMovimientos($currentYear)
@@ -243,6 +250,7 @@ class WelcomeController extends Controller
 
     private function getTablaReportesGeneralSPS($currentYear)
     {
+
         return DB::table('view_reportesGeneral_SPS')->select('region', DB::raw('SUM(programas_1er_trim) as programas_1er_trim'), DB::raw('SUM(programas_2do_trim) as programas_2do_trim'), DB::raw('SUM(programas_3er_trim) as programas_3er_trim'), DB::raw('SUM(programas_4to_trim) as programas_4to_trim'), DB::raw('SUM(obras_1er_trim) as obras_1er_trim'), DB::raw('SUM(obras_2do_trim) as obras_2do_trim'), DB::raw('SUM(obras_3er_trim) as obras_3er_trim'), DB::raw('SUM(obras_4to_trim) as obras_4to_trim'), DB::raw('SUM(total_programas) as total_programas'), DB::raw('SUM(total_obras) as total_obras'))->where('año', $currentYear)->groupBy('region')->get();
     }
 }

@@ -63,7 +63,7 @@
                                 <a href="{{route('reportes_programas.index')}}" class="dropdown-item">Reportes de Programas sociales</a>
                                 <a href="{{route('entregaReportes.indexObra')}}" class="dropdown-item">Reportes de obras</a>
                                 @can('ver reportes')
-                                {{-- <a href="{{route('reportes.informes')}}" class="dropdown-item">Informes</a> --}}
+                                <a href="{{route('reportes.informes')}}" class="dropdown-item">Informes</a>
                                 @endcan
                             </div>
                         </li>
