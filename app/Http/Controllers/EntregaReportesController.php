@@ -306,20 +306,21 @@ class EntregaReportesController extends Controller
     {
         $currentYear = $request->input('año', date('Y'));
         $weekNumber = $request->input('semana', 'Todo');
-
-        $reportes = DB::table('view_reportesGeneral_SPS')->where('año', $currentYear)->get();
+        
+        $sumas = DB::table('view_reportesGeneral_SPS')->where('año', $currentYear)->get();
+        $reportes = DB::table('view_reportesGeneral_SPS')->where('año', $currentYear)->paginate(10);
         $totals = [
-            'programas_1er_trim' => $reportes->sum('programas_1er_trim'),
-            'programas_2do_trim' => $reportes->sum('programas_2do_trim'),
-            'programas_3er_trim' => $reportes->sum('programas_3er_trim'),
-            'programas_4to_trim' => $reportes->sum('programas_4to_trim'),
-            'total_programas' => $reportes->sum('total_programas'),
-            'obras_1er_trim' => $reportes->sum('obras_1er_trim'),
-            'obras_2do_trim' => $reportes->sum('obras_2do_trim'),
-            'obras_3er_trim' => $reportes->sum('obras_3er_trim'),
-            'obras_4to_trim' => $reportes->sum('obras_4to_trim'),
-            'total_obras' => $reportes->sum('total_obras'),
-            'total_reportes' => $reportes->sum('total_reportes'),
+            'programas_1er_trim' => $sumas->sum('programas_1er_trim'),
+            'programas_2do_trim' => $sumas->sum('programas_2do_trim'),
+            'programas_3er_trim' => $sumas->sum('programas_3er_trim'),
+            'programas_4to_trim' => $sumas->sum('programas_4to_trim'),
+            'total_programas' => $sumas->sum('total_programas'),
+            'obras_1er_trim' => $sumas->sum('obras_1er_trim'),
+            'obras_2do_trim' => $sumas->sum('obras_2do_trim'),
+            'obras_3er_trim' => $sumas->sum('obras_3er_trim'),
+            'obras_4to_trim' => $sumas->sum('obras_4to_trim'),
+            'total_obras' => $sumas->sum('total_obras'),
+            'total_reportes' => $sumas->sum('total_reportes'),
         ];
 
         $tiposObra = DB::table('catalogo_tipo_obra')->pluck('tipo_obra');
@@ -365,9 +366,9 @@ class EntregaReportesController extends Controller
         if ($weekNumber === 'Todo') {
             $reporteGeneral = DB::table('view_reporte_avance')->whereYear('fecha_captura', $currentYear)->get();
 
-            $reportesObra = DB::table('view_reporte_obras')->whereYear('fecha_inicio', $currentYear)->get();
+            $reportesObra = DB::table('view_reporte_obras')->whereYear('fecha_inicio', $currentYear)->paginate(10);
 
-            $reportesProgramas = DB::table('view_reporte_programas')->whereYear('fecha_recibido', $currentYear)->get();
+            $reportesProgramas = DB::table('view_reporte_programas')->whereYear('fecha_recibido', $currentYear)->paginate(10);
         } else {
             $startOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->startOfWeek();
             $endOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->endOfWeek();

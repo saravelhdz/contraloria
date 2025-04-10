@@ -59,8 +59,8 @@
                                     </a> --}}
                                 </div>
                                 <div class="table-responsive">
-                                    <table id="datatable-buttons"
-                                        class="table table-striped dt-responsive nowrap w-100">
+                                    <table id="table"
+                                        class="table">
                                         <thead class="text-center table-dark">
                                             <tr class="text-center">
                                                 <th colspan="3">Datos de Municipio</th>
@@ -136,6 +136,9 @@
 
                                         </tbody>
                                     </table>
+                                    <div class="d-flex justify-content-center mt-4">
+                                        {{ $reportes->links() }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -162,8 +165,8 @@
 
 
                                 <div class="table-responsive">
-                                    <table id="datatable-buttons"
-                                        class="table table-striped dt-responsive nowrap w-100">
+                                    <table id="datatable"
+                                        class="table">
                                         <thead class="text-center table-dark">
                                             <tr>
                                                 <th>Municipio</th>
@@ -234,6 +237,9 @@
                                             @endforeach
                                         </tbody>
                                     </table>
+                                    <div class="d-flex justify-content-center mt-4">
+                                        {{ $reportesObra->links() }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -299,6 +305,9 @@
                                             @endforeach
                                         </tbody>
                                     </table>
+                                    <div class="d-flex justify-content-center mt-4">
+                                        {{ $reportesProgramas->links() }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -330,7 +339,7 @@
                                                 <th>Región</th>
                                                 <th># Municipios</th>
                                                 <th># Municipios Acreditados</th>
-                                                <th></th>
+                                                <th># Reportes de Obras</th>
                                                 <th># Reportes de Programas Sociales</th>
                                                 <th># Comités con Entrega de Reportes</th>
                                             </tr>
