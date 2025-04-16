@@ -17,6 +17,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\TotalReporteObraProgramasExcelExport;
+use App\Exports\CostoVigilaciaRegionExcelExport;
+use App\Exports\SubTotalProgramasObrasExcelExport;
+use App\Exports\TrimestreProgramasObrasExcelExport;
+use App\Exports\DirectorioMunicipiosAcreditadosExcelExport;
+
 
 class EntregaReportesController extends Controller
 {
@@ -304,113 +311,155 @@ class EntregaReportesController extends Controller
 
     public function indexinforme(Request $request)
     {
-        $currentYear = $request->input('año', date('Y'));
-        $weekNumber = $request->input('semana', 'Todo');
-        
-        $sumas = DB::table('view_reportesGeneral_SPS')->where('año', $currentYear)->get();
-        $reportes = DB::table('view_reportesGeneral_SPS')->where('año', $currentYear)->paginate(10);
-        $totals = [
-            'programas_1er_trim' => $sumas->sum('programas_1er_trim'),
-            'programas_2do_trim' => $sumas->sum('programas_2do_trim'),
-            'programas_3er_trim' => $sumas->sum('programas_3er_trim'),
-            'programas_4to_trim' => $sumas->sum('programas_4to_trim'),
-            'total_programas' => $sumas->sum('total_programas'),
-            'obras_1er_trim' => $sumas->sum('obras_1er_trim'),
-            'obras_2do_trim' => $sumas->sum('obras_2do_trim'),
-            'obras_3er_trim' => $sumas->sum('obras_3er_trim'),
-            'obras_4to_trim' => $sumas->sum('obras_4to_trim'),
-            'total_obras' => $sumas->sum('total_obras'),
-            'total_reportes' => $sumas->sum('total_reportes'),
-        ];
+        $año = $request->input('año', date('Y'));
+        $semana = $request->input('semana', 'Todo');
 
-        $tiposObra = DB::table('catalogo_tipo_obra')->pluck('tipo_obra');
-
-        $selectColumns = "
-            region.Nombre AS region,
-            COUNT(DISTINCT obra.id_reportes_obra) AS num_registros,
-            COUNT(DISTINCT obras.id_catalogo_obras) AS num_obras
-        ";
-
-        foreach ($tiposObra as $tipo) {
-            $columnName = Str::slug($tipo, '_');
-            $selectColumns .= ", SUM(CASE WHEN tipo.tipo_obra = '$tipo' THEN 1 ELSE 0 END) AS $columnName";
-        }
-
-        $whereClause = "YEAR(obras.fecha_inicio) = $currentYear";
-
-        if ($weekNumber === 'Todo') {
-            // Filtro por año usando `fecha_captura`
-            $whereClause = "YEAR(obra.fecha_captura) = $currentYear";
+        // Si se selecciona una semana específica
+        if ($semana !== 'Todo') {
+            // Obtener el rango de fechas para esa semana
+            $fechaInicio = Carbon::now()->setISODate($año, $semana)->startOfWeek();
+            $fechaFin = Carbon::now()->setISODate($año, $semana)->endOfWeek();
         } else {
-            // Filtro por semana usando `fecha_recibido`
-            $startOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->startOfWeek()->format('Y-m-d');
-            $endOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->endOfWeek()->format('Y-m-d');
-            $whereClause = "obra.fecha_recibido BETWEEN '$startOfWeek' AND '$endOfWeek'";
+            // Todo el año
+            $fechaInicio = Carbon::createFromDate($año)->startOfYear();
+            $fechaFin = Carbon::createFromDate($año)->endOfYear();
         }
 
-        $query = "
-    SELECT $selectColumns
-    FROM catalogo_region AS region
-    JOIN catalogo_distrito AS distrito ON distrito.ID_region = region.ID
-    JOIN catalogo_municipio AS municipio ON municipio.ID_distrito = distrito.ID
-    JOIN catalogo_localidades as localidad ON localidad.id_municipio_fk = municipio.ID
-    JOIN catalogo_obras AS obras ON obras.id_localidad_fk = localidad.id_localidad
-    LEFT JOIN reportes_obra AS obra ON obra.id_obra_fk = obras.id_catalogo_obras
-    LEFT JOIN catalogo_tipo_obra AS tipo ON obras.id_tipoObra_fk = tipo.id_tipo_obra
-    WHERE $whereClause
-    GROUP BY region.ID, region.Nombre
-";
+        // Llamar a tu función del modelo
+        $reporteVistas = DB::table('view_reportesGeneral_SPS')
+            ->select(
+                'region',
+                DB::raw('SUM(`programas_1er_trim`) as programas_1er_trim'),
+                DB::raw('SUM(`programas_2do_trim`) as programas_2do_trim'),
+                DB::raw('SUM(`programas_3er_trim`) as programas_3er_trim'),
+                DB::raw('SUM(`programas_4to_trim`) as programas_4to_trim'),
+                DB::raw('SUM(`total_programas`) as total_programas'),
+                DB::raw('SUM(`obras_1er_trim`) as obras_1er_trim'),
+                DB::raw('SUM(`obras_2do_trim`) as obras_2do_trim'),
+                DB::raw('SUM(`obras_3er_trim`) as obras_3er_trim'),
+                DB::raw('SUM(`obras_4to_trim`) as obras_4to_trim'),
+                DB::raw('SUM(`total_obras`) as total_obras')
+            )
+            ->where('año', $año)
+            ->groupBy('region')
+            ->get();
+        $reporteTotales = ReportesPrograma::obtenerReportePorTrimestre($fechaInicio, $fechaFin, $año);
+        $montosPorRegion = ReportesObra::obtenerMontosPorRegion($fechaInicio, $fechaFin,$año);
 
-        $reporteObrasPorRegion = collect(DB::select($query));
-
-        if ($weekNumber === 'Todo') {
-            $reporteGeneral = DB::table('view_reporte_avance')->whereYear('fecha_captura', $currentYear)->get();
-
-            $reportesObra = DB::table('view_reporte_obras')->whereYear('fecha_inicio', $currentYear)->paginate(10);
-
-            $reportesProgramas = DB::table('view_reporte_programas')->whereYear('fecha_recibido', $currentYear)->paginate(10);
-        } else {
-            $startOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->startOfWeek();
-            $endOfWeek = Carbon::now()->setISODate($currentYear, $weekNumber)->endOfWeek();
-
-            $reporteGeneral = DB::table('view_reporte_avance')
-                ->whereBetween('fecha_captura', [$startOfWeek, $endOfWeek])
-                ->get();
-
-            $reportesObra = DB::table('view_reporte_obras')
-                ->whereBetween('fecha_captura', [$startOfWeek, $endOfWeek])
-                ->get();
-
-            $reportesProgramas = DB::table('view_reporte_programas')
-                ->whereBetween('fecha_captura', [$startOfWeek, $endOfWeek])
-                ->get();
-        }
-
-        return view('SeguimientoProgramas.informes', compact('reportes', 'totals', 'reportesObra', 'reportesProgramas', 'reporteGeneral', 'reporteObrasPorRegion', 'tiposObra', 'weekNumber', 'currentYear'));
+        return view('SeguimientoProgramas.informes', [
+            'reporteTotales' => $reporteTotales,
+            'montosPorRegion' => $montosPorRegion,
+            'reporteVistas' => $reporteVistas,
+            'currentYear' => $año,
+            'weekNumber' => $semana,
+        ]);
     }
 
+    public function exportarProgramasObras(Request $request)
+    {
+        $semana = $request->input('semana');
+        $ejercicio = $request->input('ejercicio');
+    
+        if ($semana && $semana !== 'Todo') {
+            $inicioSemana = Carbon::now()->setISODate($ejercicio, $semana)->startOfWeek();
+            $finSemana = Carbon::now()->setISODate($ejercicio, $semana)->endOfWeek();
+            $nombreArchivo = 'reporte_semana_' . $semana . '_ejercicio_' . $ejercicio . '.xlsx';
+        } else {
+            $inicioSemana = Carbon::create($ejercicio)->startOfYear();
+            $finSemana = Carbon::create($ejercicio)->endOfYear();
+            $nombreArchivo = 'reporte_completo_ejercicio_' . $ejercicio . '.xlsx';
+        }
+    
+        return Excel::download(
+            new TotalReporteObraProgramasExcelExport($inicioSemana, $finSemana, $ejercicio),
+            $nombreArchivo
+        );
+    }
+
+    public function exportarObrasTotalregion(Request $request)
+    {
+        $semana = $request->input('semana');
+        $ejercicio = $request->input('ejercicio');
+
+        if ($semana && $semana !== 'Todo') {
+            $inicioSemana = Carbon::now()->setISODate($ejercicio, $semana)->startOfWeek();
+            $finSemana = Carbon::now()->setISODate($ejercicio, $semana)->endOfWeek();
+            $nombreArchivo = "reporte_semana_{$semana}_ejercicio_{$ejercicio}.xlsx";
+        } else {
+            $inicioSemana = Carbon::create($ejercicio)->startOfYear();
+            $finSemana = Carbon::create($ejercicio)->endOfYear();
+            $nombreArchivo = "reporte_total_obra_{$ejercicio}.xlsx";
+        }
+
+        return Excel::download(
+            new CostoVigilaciaRegionExcelExport($inicioSemana, $finSemana, $ejercicio),
+            $nombreArchivo
+        );
+    }
+
+    public function exportarObrasProgramasTotalregion(Request $request)
+    {
+        $semana = $request->input('semana');
+        $ejercicio = $request->input('ejercicio');
+
+        if ($semana && $semana !== 'Todo') {
+            $inicioSemana = Carbon::now()->setISODate($ejercicio, $semana)->startOfWeek();
+            $finSemana = Carbon::now()->setISODate($ejercicio, $semana)->endOfWeek();
+            $nombreArchivo = "reporte_semana_{$semana}_ejercicio_{$ejercicio}.xlsx";
+        } else {
+            $inicioSemana = Carbon::create($ejercicio)->startOfYear();
+            $finSemana = Carbon::create($ejercicio)->endOfYear();
+            $nombreArchivo = "reporte_programa_obra_total_{$ejercicio}.xlsx";
+        }
+
+        return Excel::download(
+            new SubTotalProgramasObrasExcelExport($inicioSemana, $finSemana, $ejercicio),
+            $nombreArchivo
+        );
+    }
+
+    public function exportarTrimestral(Request $request)
+    {
+        $ejercicio = $request->input('ejercicio');
+
+        $fechaInicio = Carbon::create($ejercicio)->startOfYear();
+        $fechaFin = Carbon::create($ejercicio)->endOfYear();
+        $nombreArchivo = "reporte_trimestral_programas_obras_{$ejercicio}.xlsx";
+
+        return Excel::download(
+            new TrimestreProgramasObrasExcelExport($fechaInicio, $fechaFin, $ejercicio),
+            $nombreArchivo
+        );
+    }
+
+    public function exportarMunicipiosCappacitadosDirectorio()
+    {
+        return Excel::download(new DirectorioMunicipiosAcreditadosExcelExport(), 'municipios_acreditados.xlsx');
+    }
+
+    
     public function destroyObra($id)
-{
-    try {
-        $reporte = ReportesObra::findOrFail($id); // Buscar el reporte por ID
+    {
+        try {
+            $reporte = ReportesObra::findOrFail($id); // Buscar el reporte por ID
 
-        // Verificar si el reporte tiene un archivo asociado
-        if ($reporte->archivo_reporte) {
+            // Verificar si el reporte tiene un archivo asociado
+            if ($reporte->archivo_reporte) {
             // Eliminar el archivo del almacenamiento, asumiendo que está en 'public'
-            $filePath = 'public/' . $reporte->archivo_reporte;
-            if (Storage::exists($filePath)) {
-                Storage::delete($filePath); // Eliminar archivo solo si existe
+                $filePath = 'public/' . $reporte->archivo_reporte;
+                if (Storage::exists($filePath)) {
+                    Storage::delete($filePath); // Eliminar archivo solo si existe
+                }
             }
+
+            // Eliminar el reporte de la base de datos
+            $reporte->delete();
+
+            return response()->json(['message' => 'Reporte y archivo eliminados correctamente'], 200);
+        } catch (\Exception $e) {
+            return response()->json(['message' => 'Error al eliminar el reporte'], 500);
         }
-
-        // Eliminar el reporte de la base de datos
-        $reporte->delete();
-
-        return response()->json(['message' => 'Reporte y archivo eliminados correctamente'], 200);
-    } catch (\Exception $e) {
-        return response()->json(['message' => 'Error al eliminar el reporte'], 500);
     }
-}
 
 
     public function destroyPrograma($id)

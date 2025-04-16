@@ -90,6 +90,7 @@ Route::group(['middleware' => ['auth', 'department.access:CM']], function () {
     Route::get('/export-to-excel/integrantes/{selectedYear}/{region}', [ReportesComiteController::class, 'exportToExcelIntegrantes'])
     ->name('export.excel.integrantes');
     Route::get('/exportar-municipios', [MunicipioController::class, 'export'])->name('exportar.municipios');
+    
 });
 
 //RUTAS DEL DEPARTAMENTO DE ATENCION CIUDADANA
@@ -139,6 +140,7 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::post('/reporte_programas/store', [EntregaReportesController::class, 'storeProgramas'])->name('reportes_programas.store');
     Route::get('/reportes_programas/{id}', [EntregaReportesController::class, 'showProgramas'])->name('reportes_programas.show');
     Route::get('/informe_reportes', [EntregaReportesController::class, 'indexinforme'])->name('reportes.informes');
+
     Route::delete('/_eliminar_reportes_obra/{id}', [EntregaReportesController::class, 'destroyObra'])->name('reportes_obra.destroy');
     Route::delete('/_eliminar_reportes_programas/{id}', [EntregaReportesController::class, 'destroyPrograma'])->name('reportes_programas.destroy');
     Route::post('/observaciones_relevantes', [EntregaReportesController::class, 'ObservacionesRelevantes'])->name('observaciones_relevantes.store');
@@ -162,6 +164,12 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::get('/localidades/{localidadId}/obras', [ObrasController::class, 'getObras'])->name('localidad.obras');
     Route::get('/obras/{obraId}/gastos', [ObrasController::class, 'getGastosObra'])->name('obras.gastos');
     Route::get('/exportar-reporte-obra/{anio}', [ObrasController::class, 'exportObra'])->name('exportar.reporteObras');
+    Route::get('/exportar-programas-obras', [EntregaReportesController::class, 'exportarProgramasObras'])->name('exportar.programas.obras');
+    Route::get('/exportar-obras-total', [EntregaReportesController::class, 'exportarObrasTotalregion'])->name('exportar.obras.total');
+    Route::get('/exportar-obrasProgramas-total', [EntregaReportesController::class, 'exportarObrasProgramasTotalregion'])->name('exportar.obrasprogramas.total');
+    Route::get('/exportar-trimestral', [EntregaReportesController::class, 'exportarTrimestral'])->name('exportar.trimestral');
+    Route::get('/exportar-municipios', [EntregaReportesController::class, 'exportarMunicipiosCappacitadosDirectorio'])->name('exportar.municipiosCapacitados');
+
 });
 
 require __DIR__ . '/auth.php';

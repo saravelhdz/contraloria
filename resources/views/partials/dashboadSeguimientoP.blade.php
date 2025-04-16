@@ -165,7 +165,11 @@
 </div>
 
 <!-- Modal para ver la información del comentario -->
-<x-modal id="ModalCapacitados" title="Municipios capacitados" size="xl"  method="none">
+<x-modal id="ModalCapacitados" title="Municipios capacitados" size="xl" method="none">
+    <a id="exportarExcelMunCap" href="{{ route('exportar.municipiosCapacitados') }}" class="btn btn-outline-success" title="Exportar a Excel">
+        <i class="ri-file-excel-2-line"></i>
+    </a>
+    <br><br>
     <div class="table-responsive">
         <table id="datatable-buttons" class="table table-striped dt-responsive w-100">
             <thead class="text-center table-dark">
@@ -173,10 +177,10 @@
                     <th>Folio comite</th>
                     <th>Municipio</th>
                     @role(['Director', 'Jefe de Departamento'])
-                    <th>Nombre del presidente</th>
-                    <th>Telefono</th>
-                    <th>Correo</th>
-                    <th>Integrantes</th>
+                        <th>Nombre del presidente</th>
+                        <th>Telefono</th>
+                        <th>Correo</th>
+                        <th>Integrantes</th>
                     @endrole
                 </tr>
             </thead>
@@ -186,13 +190,13 @@
                         <td>{{ $comite->folio_comite }}</td>
                         <td>{{ $comite->municipio->Nombre }} </td>
                         @role(['Director', 'Jefe de Departamento'])
-                        <td>{{ $comite->municipio->nombre_presidente }} </td>
-                        <td>{{ $comite->municipio->telefono }} </td>
-                        <td>{{ $comite->municipio->correo }} </td>
-                        <td class="text-center"> <a type="button" class="btn btn-secondary" title="Integrantes Comite"
-                            href="{{ route('integrantes.index', $comite->id_acreditacion) }}">
-                            <i class="ri-team-fill"></i>
-                        </a></td>
+                            <td>{{ $comite->municipio->nombre_presidente }} </td>
+                            <td>{{ $comite->municipio->telefono }} </td>
+                            <td>{{ $comite->municipio->correo }} </td>
+                            <td class="text-center"> <a type="button" class="btn btn-secondary" title="Integrantes Comite"
+                                    href="{{ route('integrantes.index', $comite->id_acreditacion) }}">
+                                    <i class="ri-team-fill"></i>
+                                </a></td>
                         @endrole
                     </tr>
                 @endforeach

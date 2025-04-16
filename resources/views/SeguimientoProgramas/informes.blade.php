@@ -30,13 +30,13 @@
                                 @endfor
                             </select>
                         </div>
-
                         <!-- Botón de Filtrar -->
                         <div class="col-md-4 d-flex align-items-end">
                             <button type="submit" class="btn btn-primary w-100 fw-bold">Filtrar</button>
                         </div>
                     </div>
                 </form>
+                <BR><BR>
                 <div class="accordion accordion-flush" id="accordionFlushExample">
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="flush-headingOne">
@@ -44,112 +44,92 @@
                                 data-bs-target="#flush-collapseOne" aria-expanded="false"
                                 aria-controls="flush-collapseOne">
                                 <strong>
-                                    <h4><span class="text-primary">Reporte General {{ $currentYear }}</span></h4>
+                                    <h4><span class="text-primary">TOTAL DE MUNICIPOS CON REPORTES OBRAS Y PROGRAMAS
+                                        </span>
+                                    </h4>
                                 </strong>
                             </button>
                         </h2>
-
                         <div id="flush-collapseOne" class="accordion-collapse collapse"
                             aria-labelledby="flush-headingOne" data-bs-parent="#accordionFlushExample">
                             <div class="accordion-body">
                                 <div class="text-end mb-3">
-                                    {{--  <a href="{{ route('export.to.excel', ['reportType' => 'reporte_comites']) }}"
-                                        class="btn btn-outline-success">
-                                        <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
-                                    </a> --}}
                                 </div>
+                                <a id="exportarExcelBtn" href="#" class="btn btn-outline-success"
+                                    title="Exportar a Excel">
+                                    <i class="ri-file-excel-2-line"></i>
+                                </a>
+                                <br>
+                                <br>
                                 <div class="table-responsive">
-                                    <table id="table"
-                                        class="table">
+                                    <table id="datatable" class="table">
                                         <thead class="text-center table-dark">
-                                            <tr class="text-center">
-                                                <th colspan="3">Datos de Municipio</th>
-                                                <th colspan="5">Programas Sociales</th>
-                                                <th colspan="5">Obra</th>
-                                                <th rowspan="2"><strong>Total reportes</strong></th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <!-- Subencabezados de Datos de Municipio -->
-                                                <th>Región</th>
-                                                <th>Distrito</th>
-                                                <th>Municipio</th>
-
-                                                <!-- Subencabezados de Reportes de Programas Sociales -->
-                                                <th>1er trimestre</th>
-                                                <th>2do trimestre</th>
-                                                <th>3er trimestre</th>
-                                                <th>4to trimestre</th>
-                                                <th>Total reportes</th>
-
-                                                <!-- Subencabezados de Reportes de Obra -->
-                                                <th>1er trimestre</th>
-                                                <th>2do trimestre</th>
-                                                <th>3er trimestre</th>
-                                                <th>4to trimestre</th>
-                                                <th>Total reportes</th>
+                                            <tr>
+                                                <th>REGIÓN</th>
+                                                <th>MUNICIPIOS</th>
+                                                <th>NUM. MUNICIPIOS ACREDITADOS</th>
+                                                <th>COMITÉS CON ENTREGA DE REPORTES</th>
+                                                <th>1ER TRIMESTRE</th>
+                                                <th>1ER PORCENTAJE</th>
+                                                <th>2DO TRIMESTRE</th>
+                                                <th>2DO PORCENTAJE</th>
+                                                <th>3ER TRIMESTRE</th>
+                                                <th>3ER PORCENTAJE</th>
+                                                <th>4TO TRIMESTRE</th>
+                                                <th>4TO PORCENTAJE</th>
+                                                <th>NUM. REPORTES RECIBIDOS</th>
+                                                <th>NUM. DE PROGRAMAS SOCIALES</th>
+                                                <th>NUM REPORTES DE OBRAS</th>
+                                                <th>TOTAL MUNICIPIOS PENDIENTES DE REPORTES</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach ($reportes as $reporte)
+                                            @forelse($reporteTotales as $reporteTotal)
                                                 <tr class="text-center">
-                                                    <td>{{ $reporte->region }}</td>
-                                                    <td>{{ $reporte->distrito }}</td>
-                                                    <td>{{ $reporte->municipio }}</td>
-
-                                                    <!-- Datos de Programas Sociales -->
-                                                    <td>{{ $reporte->programas_1er_trim }}</td>
-                                                    <td>{{ $reporte->programas_2do_trim }}</td>
-                                                    <td>{{ $reporte->programas_3er_trim }}</td>
-                                                    <td>{{ $reporte->programas_4to_trim }}</td>
-                                                    <td>{{ $reporte->total_programas }}</td>
-
-                                                    <!-- Datos de Obras -->
-                                                    <td>{{ $reporte->obras_1er_trim }}</td>
-                                                    <td>{{ $reporte->obras_2do_trim }}</td>
-                                                    <td>{{ $reporte->obras_3er_trim }}</td>
-                                                    <td>{{ $reporte->obras_4to_trim }}</td>
-                                                    <td>{{ $reporte->total_obras }}</td>
-
-                                                    <!-- Total de Reportes -->
-                                                    <td><strong>{{ $reporte->total_reportes }}</trong>
-                                                    </td>
+                                                    <td>{{ $reporteTotal->region }}</td>
+                                                    <td>{{ $reporteTotal->num_municipios }}</td>
+                                                    <td>{{ $reporteTotal->total_acreditados }}</td>
+                                                    <td>{{ $reporteTotal->comites_con_reporte }}</td>
+                                                    <td>{{ $reporteTotal->trim1_total }}</td>
+                                                    <td>{{ $reporteTotal->trim1_porcentaje }}</td>
+                                                    <td>{{ $reporteTotal->trim2_total }}</td>
+                                                    <td>{{ $reporteTotal->trim2_porcentaje }}</td>
+                                                    <td>{{ $reporteTotal->trim3_total }}</td>
+                                                    <td>{{ $reporteTotal->trim3_porcentaje }}</td>
+                                                    <td>{{ $reporteTotal->trim4_total }}</td>
+                                                    <td>{{ $reporteTotal->trim4_porcentaje }}</td>
+                                                    <td>{{ $reporteTotal->total_reportes }}</td>
+                                                    <td>{{ $reporteTotal->total_reportes_programas }}</td>
+                                                    <td>{{ $reporteTotal->total_reportes_obra }}</td>
+                                                    <td>{{ $reporteTotal->municipios_faltantes }}</td>
                                                 </tr>
-                                            @endforeach
-                                            <!-- Fila de Totales Generales -->
-                                            <tr class="text-center font-weight-bold bg-light">
-                                                <td colspan="3"><strong>Totales Generales</strong></td>
-
-                                                <td><strong>{{ $totals['programas_1er_trim'] }}</strong></td>
-                                                <td><strong>{{ $totals['programas_2do_trim'] }}</strong></td>
-                                                <td><strong>{{ $totals['programas_3er_trim'] }}</strong></td>
-                                                <td><strong>{{ $totals['programas_4to_trim'] }}</strong></td>
-                                                <td><strong>{{ $totals['total_programas'] }}</strong></td>
-
-                                                <td><strong>{{ $totals['obras_1er_trim'] }}</strong></td>
-                                                <td><strong>{{ $totals['obras_2do_trim'] }}</strong></td>
-                                                <td><strong>{{ $totals['obras_3er_trim'] }}</strong></td>
-                                                <td><strong>{{ $totals['obras_4to_trim'] }}</strong></td>
-                                                <td><strong>{{ $totals['total_obras'] }}</strong></td>
-
-                                                <td><strong>{{ $totals['total_reportes'] }}</strong></td>
-
+                                            @empty
+                                                <tr class="text-center">
+                                                    <td colspan="12">No se encontraron reportes para este filtro.</td>
+                                                </tr>
+                                            @endforelse
 
                                         </tbody>
                                     </table>
                                     <div class="d-flex justify-content-center mt-4">
-                                        {{ $reportes->links() }}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
+
+
+                {{-- Montos totales por obra --}}
+                <div class="accordion accordion-flush" id="accordionFlushExample">
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="flush-headingTwo">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#flush-collapseTwo" aria-expanded="false"
                                 aria-controls="flush-collapseTwo">
                                 <strong>
-                                    <h4><span class="text-primary">Reporte General Obra</span></h4>
+                                    <h4><span class="text-primary">COSTOS DE VIGILANCIA POR REGIÓN</span>
+                                    </h4>
                                 </strong>
                             </button>
                         </h2>
@@ -157,100 +137,53 @@
                             aria-labelledby="flush-headingTwo" data-bs-parent="#accordionFlushExample">
                             <div class="accordion-body">
                                 <div class="text-end mb-3">
-                                    {{-- <a href="{{ route('export.to.excel', ['reportType' => 'conteo_mensual']) }}"
-                                        class="btn btn-outline-success">
-                                        <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
-                                    </a> --}}
                                 </div>
-
+                                <a id="exportarObraExcelBtn" href="#" class="btn btn-outline-success"
+                                    title="Exportar a Excel">
+                                    <i class="ri-file-excel-2-line"></i>
+                                </a>
+                                <br><br>
 
                                 <div class="table-responsive">
-                                    <table id="datatable"
-                                        class="table">
+                                    <table id="datatable" class="table">
                                         <thead class="text-center table-dark">
                                             <tr>
-                                                <th>Municipio</th>
-                                                <th>Fecha de inicio</th>
-                                                <th>Fecha de termino</th>
-                                                <th>Nombre de la obra</th>
-                                                <th>Tipo de obra</th>
-                                                <th>Monto total de la obra</th>
-                                                <th>Gastos</th>
-                                                <th>Recurso</th>
-                                                <th>Observaciones a los recursos</th>
-                                                <th>Estatus de la obra</th>
-                                                <th>1er trimestre</th>
-                                                <th>2do trimestre</th>
-                                                <th>3er trimestre</th>
-                                                <th>4to trimestre</th>
-                                                <th>Total reportes</th>
-                                                <th>Enlace</th>
+                                                <th>REGIÓN</th>
+                                                <th>IMPORTE</th>
+
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach ($reportesObra as $reporte)
+                                            @forelse($montosPorRegion as $region)
                                                 <tr class="text-center">
-                                                    <td>{{ $reporte->municipio }}</td>
-                                                    <td>{{ $reporte->fecha_inicio }}</td>
-                                                    <td>{{ $reporte->fecha_termino }}</td>
-                                                    <td>{{ $reporte->nombre_obra }}</td>
-                                                    <td>{{ $reporte->tipo_de_obra }}</td>
-                                                    <td>${{ $reporte->monto_total_obra }}</td>
-                                                    <td>${{ $reporte->gastos }}</td>
-                                                    <td>{{ $reporte->recurso }}</td>
-                                                    <td>{{ $reporte->observaciones_recursos }}</td>
-                                                    <td>
-                                                        @switch($reporte->estatus_obra)
-                                                            @case('No iniciada')
-                                                                <span class="badge bg-secondary text-light rounded-pill">No
-                                                                    iniciada</span>
-                                                            @break
-
-                                                            @case('En proceso')
-                                                                <span class="badge bg-primary rounded-pill">En proceso</span>
-                                                            @break
-
-                                                            @case('Terminada')
-                                                                <span class="badge bg-success rounded-pill">Terminada</span>
-                                                            @break
-
-                                                            @case('Cancelada')
-                                                                <span class="badge bg-danger rounded-pill">Cancelada</span>
-                                                            @break
-
-                                                            @case('Suspendida')
-                                                                <span class="badge bg-warning rounded-pill">Suspendida</span>
-                                                            @break
-
-                                                            @case('Otro')
-                                                                <span class="badge bg-info rounded-pill">Otro</span>
-                                                            @break
-                                                        @endswitch
-                                                    </td>
-                                                    <td>{{ $reporte->trimestre_1 }}</td>
-                                                    <td>{{ $reporte->trimestre_2 }}</td>
-                                                    <td>{{ $reporte->trimestre_3 }}</td>
-                                                    <td>{{ $reporte->trimestre_4 }}</td>
-                                                    <td>{{ $reporte->total_reportes }}</td>
-                                                    <td>{{ $reporte->enlace }}</td>
+                                                    <td>{{ $region->region_nombre }}</td>
+                                                    <td>{{ $region->total_monto }}</td>
                                                 </tr>
-                                            @endforeach
+                                            @empty
+                                                <tr class="text-center">
+                                                    <td colspan="12">No se encontraron reportes para este filtro.</td>
+                                                </tr>
+                                            @endforelse
+
                                         </tbody>
                                     </table>
                                     <div class="d-flex justify-content-center mt-4">
-                                        {{ $reportesObra->links() }}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <div class="accordion accordion-flush" id="accordionFlushExample">
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="flush-headingThree">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#flush-collapseThree" aria-expanded="false"
                                 aria-controls="flush-collapseThree">
                                 <strong>
-                                    <h4><span class="text-primary">Reporte General Programas sociales</span></h4>
+                                    <h4><span class="text-primary">TOTAL GENERAL</span>
+                                    </h4>
                                 </strong>
                             </button>
                         </h2>
@@ -258,162 +191,116 @@
                             aria-labelledby="flush-headingThree" data-bs-parent="#accordionFlushExample">
                             <div class="accordion-body">
                                 <div class="text-end mb-3">
-                                    {{--  <a href="{{ route('export.to.excel', ['reportType' => 'conteo_mensual_genero']) }}"
-                                        class="btn btn-outline-success">
-                                        <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
-                                    </a> --}}
                                 </div>
-
+                                <a id="exportarObraProgramaExcelBtn" href="#" class="btn btn-outline-success"
+                                    title="Exportar a Excel">
+                                    <i class="ri-file-excel-2-line"></i>
+                                </a>
+                                <br><br>
 
                                 <div class="table-responsive">
-                                    <table id="datatable-buttons"
-                                        class="table table-striped dt-responsive nowrap w-100">
+                                    <table id="datatable" class="table">
                                         <thead class="text-center table-dark">
                                             <tr>
-                                                <th>Municipio</th>
-                                                <th>Nombre del programa</th>
-                                                <th>Observaciones al programa</th>
-                                                <th>1er trimestre</th>
-                                                <th>2do trimestre</th>
-                                                <th>3er trimestre</th>
-                                                <th>4to trimestre</th>
-                                                <th>Total reportes</th>
-                                                <th>Forma de recepcion</th>
-                                                <th>Detalles de recepcion</th>
-                                                <th>Observaciones relevantes</th>
-                                                <th>Tratamiento de observaciones</th>
-                                                <th>Enlace</th>
+                                                <th>REGIÓN</th>
+                                                <td>TOTAL PROGRAMAS SOCIALES</td>
+                                                <td>TOTAL REPORTE DE OBRAS</td>
+                                                <td>TOTAL GENERAL</td>
+
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach ($reportesProgramas as $reporte)
+                                            @forelse($reporteTotales as $reporteTotal)
                                                 <tr class="text-center">
-                                                    <td>{{ $reporte->municipio }}</td>
-                                                    <td>{{ $reporte->nombre_programa }}</td>
-                                                    <td>{{ $reporte->observaciones_programa }}</td>
-                                                    <td>{{ $reporte->trimestre_1 }}</td>
-                                                    <td>{{ $reporte->trimestre_2 }}</td>
-                                                    <td>{{ $reporte->trimestre_3 }}</td>
-                                                    <td>{{ $reporte->trimestre_4 }}</td>
-                                                    <td>{{ $reporte->total_reportes }}</td>
-                                                    <td>{{ $reporte->forma_recepcion }}</td>
-                                                    <td>{{ $reporte->detalles_recepcion }}</td>
-                                                    <td>{{ $reporte->observaciones_relevantes }}</td>
-                                                    <td>{{ $reporte->tratamiento_observaciones }}</td>
-                                                    <td>{{ $reporte->enlace }}</td>
+                                                    <td>{{ $reporteTotal->region }}</td>
+                                                    <td>{{ $reporteTotal->total_reportes_programas }}</td>
+                                                    <td>{{ $reporteTotal->total_reportes_obra }}</td>
+                                                    <td>{{ $reporteTotal->total_reportes }}</td>
                                                 </tr>
-                                            @endforeach
+                                            @empty
+                                                <tr class="text-center">
+                                                    <td colspan="12">No se encontraron reportes para este filtro.
+                                                    </td>
+                                                </tr>
+                                            @endforelse
                                         </tbody>
                                     </table>
                                     <div class="d-flex justify-content-center mt-4">
-                                        {{ $reportesProgramas->links() }}
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
+
+                {{-- Reporte de obra y programas separaddos --}}
+                <div class="accordion accordion-flush" id="accordionFlushExample">
                     <div class="accordion-item">
-                        <h2 class="accordion-header" id="flush-headingThree">
+                        <h2 class="accordion-header" id="flush-headingFour">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
                                 data-bs-target="#flush-collapseFour" aria-expanded="false"
                                 aria-controls="flush-collapseFour">
                                 <strong>
-                                    <h4><span class="text-primary">Reportes de avance</span></h4>
+                                    <h4><span class="text-primary">REPORTE DE OBRA Y REPORTE DE PROGRAMAS POR
+                                            REGIÓN</span>
+                                    </h4>
                                 </strong>
                             </button>
                         </h2>
                         <div id="flush-collapseFour" class="accordion-collapse collapse"
-                            aria-labelledby="flush-headingThree" data-bs-parent="#accordionFlushExample">
+                            aria-labelledby="flush-headingFour" data-bs-parent="#accordionFlushExample">
                             <div class="accordion-body">
                                 <div class="text-end mb-3">
-                                    {{--  <a href="{{ route('export.to.excel', ['reportType' => 'resumen_estadistico']) }}"
-                                        class="btn btn-outline-success">
-                                        <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
-                                    </a> --}}
                                 </div>
-                                <div class="table-responsive">
-                                    <table id="datatable-buttons"
-                                        class="table table-striped dt-responsive nowrap w-100">
-                                        <thead class="table-dark text-center">
-                                            <tr>
-                                                <th>Región</th>
-                                                <th># Municipios</th>
-                                                <th># Municipios Acreditados</th>
-                                                <th># Reportes de Obras</th>
-                                                <th># Reportes de Programas Sociales</th>
-                                                <th># Comités con Entrega de Reportes</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($reporteGeneral as $reporte)
-                                                <tr class="text-center">
-                                                    <td>{{ $reporte->region }}</td>
-                                                    <td>{{ $reporte->num_municipios }}</td>
-                                                    <td>{{ $reporte->num_municipios_acreditados }}</td>
-                                                    <td>{{ $reporte->reportes_obras }}</td>
-                                                    <td>{{ $reporte->reportes_programas_sociales }}</td>
-                                                    <td>{{ $reporte->num_comites_con_reportes }}</td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                <a id="exportarObraProgramaTrimestre" href="#" class="btn btn-outline-success"
+                                    title="Exportar a Excel">
+                                    <i class="ri-file-excel-2-line"></i>
+                                </a>
+                                <br><br>
 
-                    <div class="accordion-item">
-                        <h2 class="accordion-header" id="flush-headingThree">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                data-bs-target="#flush-collapseFive" aria-expanded="false"
-                                aria-controls="flush-collapseFive">
-                                <strong>
-                                    <h4><span class="text-primary">Reporte por tipo de obra</span></h4>
-                                </strong>
-                            </button>
-                        </h2>
-                        <div id="flush-collapseFive" class="accordion-collapse collapse"
-                            aria-labelledby="flush-headingThree" data-bs-parent="#accordionFlushExample">
-                            <div class="accordion-body">
-                                <div class="text-end mb-3">
-                                    {{--  <a href="{{ route('export.to.excel', ['reportType' => 'resumen_estadistico']) }}"
-                                        class="btn btn-outline-success">
-                                        <i class="ri-file-excel-2-line" title="Exportar a Excel"></i> Exportar a Excel
-                                    </a> --}}
-                                </div>
                                 <div class="table-responsive">
-                                    <table id="datatable-buttons"
-                                        class="table table-striped dt-responsive nowrap w-100">
-                                        <thead class="table-dark">
+                                    <table id="datatable" class="table">
+                                        <thead class="text-center table-dark">
                                             <tr>
-                                                <th>Región</th>
-                                                <th># de Registros</th>
-                                                <th># de Obras</th>
-                                                <!-- Encabezados dinámicos para cada tipo de obra -->
-                                                @foreach ($tiposObra as $tipo)
-                                                    <th>{{ $tipo }}</th>
-                                                @endforeach
+                                                <th>REGIÓN</th>
+                                                <td>1ER TRIM PROGRAMAS SOCIALES</td>
+                                                <td>2DO TRIM PROGRAMAS SOCIALES</td>
+                                                <td>3ER TRIM PROGRAMAS SOCIALES</td>
+                                                <td>4TO TRIM PROGRAMAS SOCIALES</td>
+                                                <td>TOTAL PROGRAMAS SOCIALES</td>
+                                                <td>1ER TRIM OBRA</td>
+                                                <td>2DO TRIM OBRA</td>
+                                                <td>3ER TRIM OBRA</td>
+                                                <td>4TO TRIM OBRA</td>
+                                                <td>TOTAL OBRA</td>
+
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <!-- Filas de datos para cada región -->
-                                            @foreach ($reporteObrasPorRegion as $fila)
-                                                <tr>
-                                                    <td>{{ $fila->region }}</td>
-                                                    <td>{{ $fila->num_registros }}</td>
-                                                    <td>{{ $fila->num_obras }}</td>
-                                                    <!-- Valores dinámicos para cada tipo de obra -->
-                                                    @foreach ($tiposObra as $tipo)
-                                                        @php
-                                                            // Generar el nombre de la columna dinámico
-                                                            $columnName = Str::slug($tipo, '_');
-                                                        @endphp
-                                                        <td>{{ $fila->$columnName ?? 0 }}</td>
-                                                    @endforeach
+                                            @forelse($reporteVistas as $reporteVista)
+                                                <tr class="text-center">
+                                                    <td>{{ $reporteVista->region }}</td>
+                                                    <td>{{ $reporteVista->programas_1er_trim }}</td>
+                                                    <td>{{ $reporteVista->programas_2do_trim }}</td>
+                                                    <td>{{ $reporteVista->programas_3er_trim }}</td>
+                                                    <td>{{ $reporteVista->programas_4to_trim }}</td>
+                                                    <td>{{ $reporteVista->total_programas }}</td>
+                                                    <td>{{ $reporteVista->obras_1er_trim }}</td>
+                                                    <td>{{ $reporteVista->obras_2do_trim }}</td>
+                                                    <td>{{ $reporteVista->obras_3er_trim }}</td>
+                                                    <td>{{ $reporteVista->obras_4to_trim }}</td>
+                                                    <td>{{ $reporteVista->total_obras }}</td>
                                                 </tr>
-                                            @endforeach
+                                            @empty
+                                                <tr class="text-center">
+                                                    <td colspan="12">No se encontraron reportes para este filtro.
+                                                    </td>
+                                                </tr>
+                                            @endforelse
                                         </tbody>
                                     </table>
+                                    <div class="d-flex justify-content-center mt-4">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -421,6 +308,77 @@
                 </div>
             </div>
         </div>
-    </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const exportBtn = document.getElementById('exportarObraProgramaTrimestre');
+                const añoSelect = document.getElementById('año');
+                const semanaSelect = document.getElementById('semana');
+
+                function getExportUrl() {
+                    const año = añoSelect.value;
+                    const semana = semanaSelect.value;
+                    return `{{ route('exportar.trimestral') }}?ejercicio=${año}&semana=${semana}`;
+                }
+
+                exportBtn.addEventListener('click', function() {
+                    const url = getExportUrl();
+                    window.location.href = url;
+                });
+            });
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const exportBtn = document.getElementById('exportarObraExcelBtn');
+                const añoSelect = document.getElementById('año');
+                const semanaSelect = document.getElementById('semana');
+
+                function updateExportLink() {
+                    const año = añoSelect.value;
+                    const semana = semanaSelect.value;
+                    const url = `{{ route('exportar.obras.total') }}?ejercicio=${año}&semana=${semana}`;
+                    exportBtn.setAttribute('href', url);
+                }
+
+                añoSelect.addEventListener('change', updateExportLink);
+                semanaSelect.addEventListener('change', updateExportLink);
+
+                updateExportLink(); // Para inicializar
+            });
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const exportBtn = document.getElementById('exportarObraProgramaExcelBtn');
+                const añoSelect = document.getElementById('año');
+                const semanaSelect = document.getElementById('semana');
+
+                function updateExportLink() {
+                    const año = añoSelect.value;
+                    const semana = semanaSelect.value;
+                    const url = `{{ route('exportar.obrasprogramas.total') }}?ejercicio=${año}&semana=${semana}`;
+                    exportBtn.setAttribute('href', url);
+                }
+
+                añoSelect.addEventListener('change', updateExportLink);
+                semanaSelect.addEventListener('change', updateExportLink);
+
+                updateExportLink(); // Para inicializar
+            });
+            document.addEventListener('DOMContentLoaded', function() {
+                const exportBtn = document.getElementById('exportarObraProgramaExcelBtn');
+                const añoSelect = document.getElementById('año');
+                const semanaSelect = document.getElementById('semana');
+
+                function updateExportLink() {
+                    const año = añoSelect.value;
+                    const semana = semanaSelect.value;
+                    const url = `{{ route('exportar.trimestral') }}?ejercicio=${año}&semana=${semana}`;
+                    exportBtn.setAttribute('href', url);
+                }
+
+                añoSelect.addEventListener('change', updateExportLink);
+                semanaSelect.addEventListener('change', updateExportLink);
+
+                updateExportLink(); // Para inicializar
+            });
+        </script>
 
 </x-app-layout>

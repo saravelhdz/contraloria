@@ -253,4 +253,5 @@ class WelcomeController extends Controller
 
         return DB::table('view_reportesGeneral_SPS')->select('region', DB::raw('SUM(programas_1er_trim) as programas_1er_trim'), DB::raw('SUM(programas_2do_trim) as programas_2do_trim'), DB::raw('SUM(programas_3er_trim) as programas_3er_trim'), DB::raw('SUM(programas_4to_trim) as programas_4to_trim'), DB::raw('SUM(obras_1er_trim) as obras_1er_trim'), DB::raw('SUM(obras_2do_trim) as obras_2do_trim'), DB::raw('SUM(obras_3er_trim) as obras_3er_trim'), DB::raw('SUM(obras_4to_trim) as obras_4to_trim'), DB::raw('SUM(total_programas) as total_programas'), DB::raw('SUM(total_obras) as total_obras'))->where('año', $currentYear)->groupBy('region')->get();
     }
+    
 }
