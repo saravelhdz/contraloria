@@ -311,6 +311,22 @@
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {
+                const exportBtn = document.getElementById('exportarExcelBtn');
+                const añoSelect = document.getElementById('año');
+                const semanaSelect = document.getElementById('semana');
+
+                function getExportUrl() {
+                    const año = añoSelect.value;
+                    const semana = semanaSelect.value;
+                    return `{{ route('exportar.programas.obras') }}?ejercicio=${año}&semana=${semana}`;
+                }
+
+                exportBtn.addEventListener('click', function() {
+                    const url = getExportUrl();
+                    window.location.href = url;
+                });
+            });
+            document.addEventListener('DOMContentLoaded', function() {
                 const exportBtn = document.getElementById('exportarObraProgramaTrimestre');
                 const añoSelect = document.getElementById('año');
                 const semanaSelect = document.getElementById('semana');

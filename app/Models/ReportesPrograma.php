@@ -105,7 +105,7 @@ class ReportesPrograma extends Model
             INNER JOIN (
               SELECT
                 cm.ID AS id_municipio,
-                QUARTER(rp.fecha_recibido) AS trimestre,
+                trimestre,
                 0 AS total_obra,
                 1 AS total_programas
               FROM reportes_programas rp
@@ -117,7 +117,7 @@ class ReportesPrograma extends Model
 
               SELECT
                 cm.ID AS id_municipio,
-                QUARTER(ro.fecha_recibido) AS trimestre,
+                trimestre,
                 1 AS total_obra,
                 0 AS total_programas
               FROM reportes_obra ro
