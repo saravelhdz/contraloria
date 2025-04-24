@@ -168,7 +168,7 @@ Route::group(['middleware' => ['auth', 'department.access:SPS']], function () {
     Route::get('/exportar-obras-total', [EntregaReportesController::class, 'exportarObrasTotalregion'])->name('exportar.obras.total');
     Route::get('/exportar-obrasProgramas-total', [EntregaReportesController::class, 'exportarObrasProgramasTotalregion'])->name('exportar.obrasprogramas.total');
     Route::get('/exportar-trimestral', [EntregaReportesController::class, 'exportarTrimestral'])->name('exportar.trimestral');
-    Route::get('/exportar-municipios', [EntregaReportesController::class, 'exportarMunicipiosCappacitadosDirectorio'])->name('exportar.municipiosCapacitados');
+    Route::get('/exportar-municipios-capacitados', [EntregaReportesController::class, 'exportarMunicipiosCappacitadosDirectorio'])->name('exportar.municipiosCapacitados');
 
 });
 

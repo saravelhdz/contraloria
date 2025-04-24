@@ -1,8 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
-        {{ __('Municipios  ')   }}    <a href="{{ route('exportar.municipios') }}" class="btn btn-outline-success" title="Exportar a Excel">
+        {{ __('Municipios  ')   }}   
+
+        @role(['Superusuario', 'Director', 'Jefe de Departamento'])
+         <a href="{{ route('exportar.municipios') }}" class="btn btn-outline-success" title="Exportar a Excel">
             <i class="ri-file-excel-2-line"></i>
         </a>
+        @endrole
     </x-slot>
         
     <div class="row">

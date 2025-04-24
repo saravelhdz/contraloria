@@ -119,8 +119,8 @@
     <div class="mb-3">
         <label for="observaciones_relevantes" class="form-label">Observaciones Relevantes</label>
         <select class="form-select" name="observaciones_relevantes" id="observaciones_relevantes" required>
-            @foreach ($observaciones as $key => $value)
-                <option value="{{ $value }}">{{ $value }}</option>
+            @foreach ($observaciones as $ob)
+                <option value="{{ $ob->id_observacion }}">{{ $ob->observacion_relevante }}</option>
             @endforeach
         </select>
     </div>
